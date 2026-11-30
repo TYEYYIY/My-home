@@ -103,39 +103,13 @@ button{font-family:inherit}
 .emoji-cal .cal-month{font-family:Arial,sans-serif;font-size:6.5px;font-weight:bold;color:#ea4335;text-transform:uppercase;line-height:1;margin-top:1px;letter-spacing:-0.2px}
 
 /* ===== رسوم بيانية ===== */
-.donut-chart {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.donut-inner {
-  width: 80px;
-  height: 80px;
-  background: var(--surface);
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 1px 4px rgba(0,0,0,0.06);
-}
-.donut-inner span { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
-.donut-inner b { font-size: 13px; font-weight: bold; color: var(--text); }
-.legend-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--border);
-}
-.legend-item:last-child { border-bottom: 0; }
-.legend-color { width: 10px; height: 10px; border-radius: 3px; margin-left: 6px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+.donut-chart{position:relative;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.donut-inner{width:80px;height:80px;background:var(--surface);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 1px 4px rgba(0,0,0,0.06)}
+.donut-inner span{font-size:10px;color:var(--text-muted);margin-bottom:2px}
+.donut-inner b{font-size:13px;font-weight:bold;color:var(--text)}
+.legend-item{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.legend-item:last-child{border-bottom:0}
+.legend-color{width:10px;height:10px;border-radius:3px;margin-left:6px;flex-shrink:0;display:inline-block;vertical-align:middle}
 
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -196,7 +170,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v3';
-  var APP_VERSION = '3.4.0';
+  var APP_VERSION = '3.5.0'; // تم رفع الإصدار للتحسينات الجديدة
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
 
@@ -458,12 +432,13 @@ var App = (function(){
     $('screen-log').innerHTML = html;
   }
 
-  /* ============ التقارير التحليلية المطورة ============ */
+  /* ============ التقارير التحليلية المتقدمة ============ */
   function renderStats(){
     var DAY = 86400000;
     var now = Date.now();
     var nowD = new Date();
 
+    // 1. الحسابات الأساسية
     var totalValue = 0;
     for (var i=0; i<state.items.length; i++){
       totalValue += num(state.items[i].qty) * num(state.items[i].price);
@@ -472,12 +447,25 @@ var App = (function(){
     var monthStart = new Date(nowD.getFullYear(), nowD.getMonth(), 1).getTime();
     var lastMonthStart = new Date(nowD.getFullYear(), nowD.getMonth()-1, 1).getTime();
     var lastMonthEnd = monthStart;
-
+    
     var thisM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
     var lastM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
-    var cons30 = {}, lastMove = {};
+    
+    var cons7 = {}; // استهلاك آخر 7 أيام (لحساب التوقع الذكي)
+    var cons30 = {}; // استهلاك آخر 30 يوم
+    var lastMove = {};
+    
     var inCountAll = 0, outCountAll = 0;
-    var totalConsumedValue = 0;
+    var totalConsumedValue = 0; // قيمة كل ما تم استهلاكه
+    var stockoutCount = 0; // كم مرة نفد صنف تماماً
+    var totalInValue = 0;
+
+    // الترتيب الزمني للسجل لجلب أول تاريخ
+    var firstLogDate = now;
+    if (state.log.length > 0) {
+      firstLogDate = state.log[state.log.length - 1].at;
+    }
+    var daysActive = Math.max(1, Math.ceil((now - firstLogDate) / DAY));
 
     for (var j=0; j<state.log.length; j++){
       var l = state.log[j];
@@ -485,8 +473,9 @@ var App = (function(){
       var p = num(l.price);
       var val = q * p;
 
-      if (l.type === 'in') inCountAll++;
+      if (l.type === 'in') { inCountAll++; totalInValue += val; }
       if (l.type === 'out') { outCountAll++; totalConsumedValue += val; }
+      if (l.type === 'out' && num(l.after) === 0) { stockoutCount++; }
 
       if (l.at >= monthStart){
         thisM.tx++;
@@ -498,8 +487,9 @@ var App = (function(){
         if (l.type === 'out') lastM.outQty += q;
       }
 
-      if (l.type === 'out' && l.at >= now - 30*DAY){
-        cons30[l.itemId] = (cons30[l.itemId] || 0) + q;
+      if (l.type === 'out') {
+        if (l.at >= now - 30*DAY) cons30[l.itemId] = (cons30[l.itemId] || 0) + q;
+        if (l.at >= now - 7*DAY) cons7[l.itemId] = (cons7[l.itemId] || 0) + q;
       }
 
       if (l.type !== 'del'){
@@ -507,41 +497,72 @@ var App = (function(){
       }
     }
 
+    // 2. الرؤى الذكية (Smart Insights)
+    var insights = [];
+    if (thisM.spent > lastM.spent && lastM.spent > 0) {
+      var diffPct = Math.round(((thisM.spent - lastM.spent) / lastM.spent) * 100);
+      insights.push('📈 مشترياتك هذا الشهر زادت بنسبة <b>'+diffPct+'%</b> عن الشهر الماضي.');
+    } else if (thisM.spent < lastM.spent && lastM.spent > 0) {
+      var diffPct2 = Math.round(((lastM.spent - thisM.spent) / lastM.spent) * 100);
+      insights.push('📉 أنت توفر أكثر! مشترياتك قلّت بنسبة <b>'+diffPct2+'%</b> عن الشهر الماضي.');
+    }
+    
+    var avgDailySpend = Math.round(thisM.spent / (nowD.getDate() || 1));
+    if (thisM.spent > 0) insights.push('💸 معدل صرفك اليومي هذا الشهر: <b>'+fmt(avgDailySpend)+' '+esc(state.currency)+'</b>');
+    
+    if (stockoutCount > 0) insights.push('⚠️ لديك <b>'+stockoutCount+'</b> صنف نفد تماماً خلال هذه الفترة، راجع قائمة الشراء.');
+
+    // 3. النشاط اليومي المالي (آخر 14 يوم)
     var daily = [];
     for (var d=13; d>=0; d--){
       var ds = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - d).getTime();
       var de = ds + DAY;
-      var inQ = 0, outQ = 0, cnt = 0;
+      var inVal = 0, outVal = 0, cnt = 0;
       for (var k=0; k<state.log.length; k++){
         var lg2 = state.log[k];
         if (lg2.at >= ds && lg2.at < de){
           cnt++;
-          if (lg2.type === 'in') inQ += num(lg2.qty);
-          if (lg2.type === 'out') outQ += num(lg2.qty);
+          var v2 = num(lg2.qty) * num(lg2.price);
+          if (lg2.type === 'in') inVal += v2;
+          if (lg2.type === 'out') outVal += v2;
         }
       }
       var dd = new Date(ds);
-      daily.push({ label: dd.getDate() + '/' + (dd.getMonth()+1), inQ: inQ, outQ: outQ, cnt: cnt });
+      daily.push({ label: dd.getDate() + '/' + (dd.getMonth()+1), inVal: inVal, outVal: outVal, cnt: cnt });
     }
-    var maxDaily = 1;
+    var maxDailyVal = 1;
     for (var a=0; a<daily.length; a++){
-      if (daily[a].inQ > maxDaily) maxDaily = daily[a].inQ;
-      if (daily[a].outQ > maxDaily) maxDaily = daily[a].outQ;
+      if (daily[a].inVal > maxDailyVal) maxDailyVal = daily[a].inVal;
+      if (daily[a].outVal > maxDailyVal) maxDailyVal = daily[a].outVal;
     }
 
+    // 4. التوقع الذكي للنفاذ (يعطي وزناً أكبر لآخر 7 أيام)
     var deplete = [];
     for (var m=0; m<state.items.length; m++){
       var itm = state.items[m];
       if (num(itm.qty) <= 0) continue;
-      var c30 = cons30[itm.id] || 0;
-      if (c30 <= 0) continue;
-      var rate = c30 / 30;
-      var days = num(itm.qty) / rate;
-      deplete.push({ item: itm, rate: rate, days: days });
+      
+      var rate30 = (cons30[itm.id] || 0) / 30;
+      var rate7 = (cons7[itm.id] || 0) / 7;
+      
+      // إذا كان الاستهلاك في آخر 7 أيام أعلى، نعطيها وزناً 70%، وإلا نعتمد على الـ 30 يوم
+      var finalRate = rate7 > rate30 ? (rate7 * 0.7 + rate30 * 0.3) : rate30;
+      
+      if (finalRate <= 0) continue;
+      var daysLeft = num(itm.qty) / finalRate;
+      
+      var trend = 'ثابت';
+      var trendColor = 'var(--text-muted)';
+      if (rate7 > rate30 * 1.2) { trend = 'تزايد سريع 🔥'; trendColor = 'var(--red)'; }
+      else if (rate7 > rate30) { trend = 'تزايد 📈'; trendColor = 'var(--amber)'; }
+      else if (rate7 < rate30 && rate7 > 0) { trend = 'تراجع 📉'; trendColor = 'var(--green)'; }
+
+      deplete.push({ item: itm, rate: finalRate, days: daysLeft, trend: trend, trendColor: trendColor });
     }
     deplete.sort(function(a,b){ return a.days - b.days; });
     deplete = deplete.slice(0, 5);
 
+    // 5. الأصناف الراكدة
     var slow = [];
     var deadStockValue = 0;
     for (var n=0; n<state.items.length; n++){
@@ -556,16 +577,15 @@ var App = (function(){
     slow.sort(function(a,b){ return b.days - a.days; });
     slow = slow.slice(0, 5);
 
-    // أغلى الأصناف في المخزن
-    var expensiveItems = state.items.slice().sort(function(a,b){ return (num(b.qty)*num(b.price)) - (num(a.qty)*num(a.price)); }).slice(0, 5);
-
-    var consumed = {};
+    // 6. الأكثر استهلاكاً (بالقيمة)
+    var consumedVal = {};
     for (var x=0; x<state.log.length; x++){
       var lx = state.log[x];
-      if (lx.type === 'out') consumed[lx.itemName] = (consumed[lx.itemName] || 0) + num(lx.qty);
+      if (lx.type === 'out') consumedVal[lx.itemName] = (consumedVal[lx.itemName] || 0) + (num(lx.qty) * num(lx.price));
     }
-    var conKeys = Object.keys(consumed).sort(function(a,b){ return consumed[b] - consumed[a]; }).slice(0, 5);
+    var conKeys = Object.keys(consumedVal).sort(function(a,b){ return consumedVal[b] - consumedVal[a]; }).slice(0, 5);
 
+    // 7. توزيع الفئات
     var byCat = {};
     for (var y=0; y<state.items.length; y++){
       var ity = state.items[y];
@@ -588,15 +608,25 @@ var App = (function(){
 
     var html = '';
 
-    // 1. الملخص المالي الشامل
+    // --- القسم الأول: الملخص المالي ---
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--primary);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🏠</span> قيمة المخزون</div><div style="font-size:18px;font-weight:bold;color:var(--primary)">'+fmt(totalValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🛒</span> إجمالي المشتريات</div><div style="font-size:18px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">هذا الشهر</div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">📉</span> قيمة الاستهلاك</div><div style="font-size:18px;font-weight:bold;color:var(--red)">'+fmt(totalConsumedValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">إجمالي ما تم سحبه</div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--amber);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🐢</span> قيمة الراكد</div><div style="font-size:18px;font-weight:bold;color:var(--amber)">'+fmt(deadStockValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div><div style="font-size:10px;color:var(--text-muted);margin-top:4px">أصناف لم تُستخدم منذ 30 يوم</div></div>';
+    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--primary);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🏠</span> قيمة المخزون الحالي</div><div style="font-size:18px;font-weight:bold;color:var(--primary)">'+fmt(totalValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
+    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🛒</span> المشتريات (هذا الشهر)</div><div style="font-size:18px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
+    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">📉</span> قيمة الاستهلاك (إجمالي)</div><div style="font-size:18px;font-weight:bold;color:var(--red)">'+fmt(totalConsumedValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
+    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--amber);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🐢</span> قيمة الراكد</div><div style="font-size:18px;font-weight:bold;color:var(--amber)">'+fmt(deadStockValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
     html += '</div>';
 
-    // 2. الرسم البياني الدائري (توزيع القيمة)
+    // --- القسم الثاني: الرؤى الذكية ---
+    if (insights.length > 0) {
+      html += '<div class="panel" style="background:linear-gradient(145deg, #f0fdfa, #ffffff);border-color:#ccfbf1"><h3>💡 الرؤى الذكية</h3>';
+      html += '<div style="display:flex;flex-direction:column;gap:8px">';
+      for (var ins=0; ins<insights.length; ins++){
+        html += '<div style="font-size:12px;line-height:1.6;color:#0f172a">'+insights[ins]+'</div>';
+      }
+      html += '</div></div>';
+    }
+
+    // --- القسم الثالث: الرسم الدائري ---
     if (catKeys.length > 0) {
       var colors = ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
       var gradientParts = [];
@@ -627,7 +657,7 @@ var App = (function(){
       html += '</div></div>';
     }
 
-    // 3. تقرير الشهر ومقارنته
+    // --- القسم الرابع: تقرير الشهر ---
     var monthName = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][nowD.getMonth()];
     html += '<div class="panel"><h3>📅 تقرير شهر '+monthName+'</h3>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
@@ -643,66 +673,51 @@ var App = (function(){
     }
     html += '</div>';
 
-    // 4. النشاط اليومي (14 يوم)
-    html += '<div class="panel"><h3>📊 النشاط اليومي (آخر 14 يوم)</h3>';
-    html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:12px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>إضافة</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>سحب</span></div>';
+    // --- القسم الخامس: النشاط المالي اليومي (14 يوم) ---
+    html += '<div class="panel"><h3>💳 النشاط المالي (آخر 14 يوم)</h3>';
+    html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:12px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>شراء</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>استهلاك</span></div>';
     html += '<div style="display:grid;gap:7px">';
     var hasDaily = false;
     for (var dd2=0; dd2<daily.length; dd2++){
       var dy = daily[dd2];
       if (dy.cnt === 0) continue;
       hasDaily = true;
-      var inPct = (dy.inQ / maxDaily) * 100;
-      var outPct = (dy.outQ / maxDaily) * 100;
-      html += '<div style="display:grid;grid-template-columns:52px 1fr 70px;gap:8px;align-items:center;font-size:11px">';
+      var inPct = (dy.inVal / maxDailyVal) * 100;
+      var outPct = (dy.outVal / maxDailyVal) * 100;
+      html += '<div style="display:grid;grid-template-columns:52px 1fr 80px;gap:8px;align-items:center;font-size:11px">';
       html += '<span style="color:var(--text-muted);font-weight:bold">'+dy.label+'</span>';
       html += '<div style="display:grid;gap:2px">';
       html += '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+inPct+'%;background:var(--green);border-radius:3px;transition:width .4s var(--ease)"></div></div>';
       html += '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+outPct+'%;background:var(--red);border-radius:3px;transition:width .4s var(--ease)"></div></div>';
       html += '</div>';
-      html += '<span style="text-align:left;color:var(--text-muted);font-size:10px"><span style="color:var(--green)">+'+fmt(dy.inQ)+'</span> / <span style="color:var(--red)">−'+fmt(dy.outQ)+'</span></span>';
+      html += '<span style="text-align:left;color:var(--text-muted);font-size:10px"><span style="color:var(--green)">+'+fmt(dy.inVal)+'</span> / <span style="color:var(--red)">−'+fmt(dy.outVal)+'</span></span>';
       html += '</div>';
     }
     if (!hasDaily) html += '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا يوجد نشاط خلال 14 يوم الماضية</div>';
     html += '</div></div>';
 
-    // 5. أغلى الأصناف في المخزن
-    if (expensiveItems.length) {
-      html += '<div class="panel"><h3>💎 أغلى الأصناف في المخزن</h3>';
-      html += '<div style="display:flex;flex-direction:column;gap:6px">';
-      for (var ei=0; ei<expensiveItems.length; ei++){
-        var expItem = expensiveItems[ei];
-        var expVal = num(expItem.qty) * num(expItem.price);
-        var expPct = (expVal / (totalValue || 1)) * 100;
-        html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border-radius:8px;font-size:12px">';
-        html += '<span style="font-weight:bold;word-break:break-word">'+esc(expItem.name)+'</span>';
-        html += '<div style="text-align:left;flex-shrink:0;margin-right:8px"><b style="color:var(--primary)">'+fmt(expVal)+'</b> <span style="color:var(--text-muted);font-size:10px">('+Math.round(expPct)+'%)</span></div>';
-        html += '</div>';
-      }
-      html += '</div></div>';
-    }
-
-    // 6. توقع نفاذ الأصناف
+    // --- القسم السادس: التوقع الذكي للنفاذ ---
     if (deplete.length){
-      html += '<div class="panel"><h3>⏳ توقع نفاذ الأصناف</h3>';
-      html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">بناءً على معدل استهلاكك آخر 30 يوم:</p>';
+      html += '<div class="panel"><h3>⏳ توقع نفاذ الأصناف (ذكي)</h3>';
+      html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">يعتمد على معدل استهلاكك، مع إعطاء أولوية لآخر 7 أيام لمعرفة تغير عاداتك.</p>';
       for (var dp=0; dp<deplete.length; dp++){
         var dpi = deplete[dp];
         var dcol = dpi.days < 3 ? 'var(--red)' : dpi.days < 7 ? 'var(--amber)' : 'var(--green)';
         var dbg = dpi.days < 3 ? 'var(--red-bg)' : dpi.days < 7 ? 'var(--amber-bg)' : 'var(--green-bg)';
         var daysTxt = dpi.days < 1 ? 'أقل من يوم' : dpi.days < 2 ? 'يوم واحد' : Math.floor(dpi.days) + ' يوم';
         html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:'+dbg+'">';
-        html += '<div style="flex:1;min-width:0"><b style="font-size:13px;display:block;margin-bottom:2px;word-break:break-word">'+esc(dpi.item.name)+'</b><small style="font-size:11px;color:var(--text-muted)">'+fmt(dpi.item.qty)+' '+esc(dpi.item.unit||'')+' • ~'+dpi.rate.toFixed(1)+' يومياً</small></div>';
+        html += '<div style="flex:1;min-width:0"><b style="font-size:13px;display:block;margin-bottom:2px;word-break:break-word">'+esc(dpi.item.name)+'</b>';
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><small style="font-size:10px;color:var(--text-muted)">'+fmt(dpi.item.qty)+' '+esc(dpi.item.unit||'')+' • معدل ~'+dpi.rate.toFixed(1)+' يومياً</small>';
+        html += '<small style="font-size:10px;font-weight:bold;color:'+dpi.trendColor+'">'+dpi.trend+'</small></div></div>';
         html += '<div style="text-align:left;font-weight:bold;color:'+dcol+';font-size:13px;white-space:nowrap">'+daysTxt+'</div>';
         html += '</div>';
       }
       html += '</div>';
     }
 
-    // 7. أصناف راكدة
+    // --- القسم السابع: الركود ---
     if (slow.length){
-      html += '<div class="panel"><h3>🐢 أصناف راكدة</h3>';
-      html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">هذه الأصناف لم تُستخدم منذ أكثر من 30 يوم — راجع حاجتك لها.</p>';
+      html += '<div class="panel"><h3>🐢 أصناف راكدة (لم تُستخدم 30+ يوم)</h3>';
       for (var sp=0; sp<slow.length; sp++){
         var spi = slow[sp];
         html += '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="word-break:break-word">'+esc(spi.item.name)+'</span><b style="color:var(--text-muted);font-size:11px;white-space:nowrap">'+fmt(spi.item.qty)+' '+esc(spi.item.unit||'')+' • '+spi.days+' يوم</b></div>';
@@ -710,21 +725,21 @@ var App = (function(){
       html += '</div>';
     }
 
-    // 8. أكثر الأصناف استهلاكاً
-    html += '<div class="panel"><h3>🔥 أكثر الأصناف استهلاكاً</h3>';
+    // --- القسم الثامن: الأكثر استهلاكاً (بالقيمة) ---
+    html += '<div class="panel"><h3>🔥 الأكثر استهلاكاً (بالقيمة)</h3>';
     if (!conKeys.length){
       html += '<p style="color:var(--text-muted);font-size:13px;margin:0">لا توجد عمليات سحب بعد</p>';
     } else {
-      var maxC = consumed[conKeys[0]] || 1;
+      var maxC = consumedVal[conKeys[0]] || 1;
       for (var cc=0; cc<conKeys.length; cc++){
         var nm = conKeys[cc];
-        var pctC = (consumed[nm] / maxC) * 100;
-        html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px"><span style="flex:0 0 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(nm)+'</span><div style="flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pctC+'%;background:var(--red);border-radius:99px;transition:width .5s var(--ease)"></div></div><span style="min-width:50px;text-align:left;font-weight:bold">'+fmt(consumed[nm])+'</span></div>';
+        var pctC = (consumedVal[nm] / maxC) * 100;
+        html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px"><span style="flex:0 0 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(nm)+'</span><div style="flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pctC+'%;background:var(--red);border-radius:99px;transition:width .5s var(--ease)"></div></div><span style="min-width:50px;text-align:left;font-weight:bold">'+fmt(consumedVal[nm])+'</span></div>';
       }
     }
     html += '</div>';
 
-    // 9. أصناف تحتاج شراء
+    // --- القسم التاسع: نواقص الشراء ---
     html += '<div class="panel"><h3>🛒 أصناف تحتاج شراء ('+lowItems.length+')</h3>';
     if (!lowItems.length){
       html += '<p style="color:var(--green);font-size:13px;margin:0">✅ كل الأصناف متوفرة</p>';
