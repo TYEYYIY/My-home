@@ -23,64 +23,194 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button{font-family:inherit}
 #app{max-width:900px;margin:0 auto;padding:12px 12px 110px}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;margin-bottom:14px;border-bottom:1px solid var(--border)}
-.hd h1{font-size:18px;margin:0;display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em}
+.hd{display:flex;align-items:center;gap:12px;padding:14px 4px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.hd h1{font-size:18px;margin:0;display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em;flex:1;min-width:0}
 .hd h1::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.15);flex-shrink:0}
-.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:0 0 auto;padding:9px 16px;border-radius:99px;border:1px solid var(--border);background:var(--surface);font-size:14px;cursor:pointer;color:var(--text-muted);transition:all .2s var(--ease);font-weight:500;position:relative;display:inline-flex;align-items:center;gap:5px}
-.tabs button:hover{border-color:var(--border-strong);color:var(--text)}
-.tabs button.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(13,148,136,.28)}
 .chat-badge{display:inline-flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;font-size:10px;font-weight:bold;min-width:18px;height:18px;padding:0 5px;border-radius:99px;box-shadow:0 2px 4px rgba(239,68,68,.3)}
-.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.stat div{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 6px;text-align:center;box-shadow:var(--shadow-sm);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
-.stat div:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
-.stat b{display:block;font-size:17px;font-weight:700;margin-bottom:2px}
-.stat span{font-size:11px;color:var(--text-muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;border-right:4px solid var(--green);box-shadow:var(--shadow-sm);transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}
-.card.low{border-right-color:var(--amber)}.card.out{border-right-color:var(--red)}
-.card h3{margin:0 0 6px;font-size:15px;font-weight:700;word-break:break-word}
-.card .qty{font-size:22px;font-weight:bold;letter-spacing:-.01em}
-.card .meta{font-size:11px;color:var(--text-muted);margin:4px 0 10px;line-height:1.6}
-.card .row{display:flex;gap:6px}
-.card .row button{flex:1;padding:8px;border-radius:8px;border:0;font-weight:bold;font-size:13px;cursor:pointer;transition:all .15s var(--ease)}
-.card .row button:hover{filter:brightness(.96)}
-.card .row button:active{transform:scale(.95)}
-.btn-in{background:var(--green-bg);color:var(--green)}
-.btn-out{background:var(--red-bg);color:var(--red)}
-.btn-gray{background:#f1f5f9;color:#334155}
-.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:20px;width:56px;height:56px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 20px rgba(13,148,136,.4);transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .2s var(--ease);display:flex;align-items:center;justify-content:center;line-height:1;padding-bottom:2px;z-index:50}
-.fab:hover{transform:scale(1.08);box-shadow:0 10px 28px rgba(13,148,136,.5);background:var(--primary-dark)}
-.fab:active{transform:scale(.94)}
+
+/* ===== Drawer Menu (Side Navigation) ===== */
+.menu-btn{
+  width:42px;height:42px;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:var(--text);transition:all .18s var(--ease);flex-shrink:0;
+  box-shadow:var(--shadow-sm);
+}
+.menu-btn:hover{border-color:var(--border-strong);background:#f8fafc;transform:scale(1.03)}
+.menu-btn:active{transform:scale(.94)}
+
+.drawer-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:150;
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+  backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
+}
+.drawer-overlay.on{opacity:1;pointer-events:auto}
+
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:290px;max-width:85vw;
+  background:var(--surface);z-index:160;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:-10px 0 40px rgba(15,23,42,.2);
+  display:flex;flex-direction:column;
+  padding:18px 14px;
+  overflow-y:auto;
+  direction:rtl;
+}
+.drawer.on{transform:translateX(0)}
+
+.drawer-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.drawer-header h2{
+  margin:0;font-size:17px;font-weight:700;
+  display:flex;align-items:center;gap:9px;
+}
+.drawer-header h2::before{
+  content:'';width:9px;height:9px;border-radius:50%;
+  background:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.18);
+}
+.drawer-close{
+  width:32px;height:32px;border-radius:9px;border:0;background:#f1f5f9;
+  color:var(--text-muted);cursor:pointer;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s var(--ease);font-family:inherit;
+}
+.drawer-close:hover{background:#e2e8f0;color:var(--text)}
+
+.drawer-nav{display:flex;flex-direction:column;gap:4px}
+.drawer-nav button{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:11px;border:0;
+  background:transparent;color:#475569;
+  font-size:14px;font-weight:600;cursor:pointer;
+  text-align:right;transition:all .18s var(--ease);
+  position:relative;font-family:inherit;
+  width:100%;
+}
+.drawer-nav button:hover{background:#f8fafc;color:var(--text)}
+.drawer-nav button.on{
+  background:var(--primary);color:#fff;
+  box-shadow:0 4px 14px rgba(13,148,136,.3);
+}
+.drawer-nav button.on:hover{background:var(--primary-dark)}
+.drawer-nav button .icon{
+  font-size:18px;width:26px;text-align:center;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.drawer-nav button .chat-badge{
+  margin-right:auto;
+  background:#ef4444;
+}
+.drawer-nav button.on .chat-badge{
+  background:#fff;color:var(--primary);
+}
+
+/* ===== Stats Strip ===== */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.stat-cell{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 6px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat-cell b{display:block;font-size:16px;font-weight:700;margin-bottom:2px;letter-spacing:-.01em}
+.stat-cell span{font-size:10px;color:var(--text-muted)}
+
+/* ===== Search & Filters ===== */
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.search-box{flex:1;position:relative}
+.search-box input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);transition:all .15s var(--ease)}
+.search-box input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+.search-box::before{content:'🔍';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.6;pointer-events:none}
+.filter-btn{padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:4px;transition:all .15s var(--ease);font-weight:500}
+.filter-btn:hover{border-color:var(--border-strong);color:var(--text)}
+
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:var(--surface);font-size:12px;white-space:nowrap;cursor:pointer;color:var(--text-muted);transition:all .15s var(--ease);font-weight:500}
+.chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(13,148,136,.25)}
+
+/* ===== List View (star of the show) ===== */
+.list{display:flex;flex-direction:column;gap:8px}
+.item-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);transition:all .18s var(--ease);position:relative;overflow:hidden}
+.item-row::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--green)}
+.item-row.low::before{background:var(--amber)}
+.item-row.out::before{background:var(--red)}
+.item-row:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong);transform:translateX(-2px)}
+.item-icon{width:44px;height:44px;border-radius:11px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.item-row.low .item-icon{background:var(--amber-bg)}
+.item-row.out .item-icon{background:var(--red-bg)}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:14px;font-weight:700;margin-bottom:3px;word-break:break-word;line-height:1.3}
+.item-meta{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.item-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.item-row.low .item-meta .dot{background:var(--amber)}
+.item-row.out .item-meta .dot{background:var(--red)}
+.item-qty{text-align:center;flex-shrink:0;min-width:60px}
+.item-qty b{font-size:17px;font-weight:bold;display:block;letter-spacing:-.02em;color:var(--text)}
+.item-row.low .item-qty b{color:var(--amber)}
+.item-row.out .item-qty b{color:var(--red)}
+.item-qty small{font-size:10px;color:var(--text-muted);display:block;margin-top:1px}
+.item-actions{display:flex;gap:3px;flex-shrink:0}
+.item-actions button{width:34px;height:34px;border-radius:9px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;font-weight:bold;transition:all .15s var(--ease)}
+.item-actions button:active{transform:scale(.9)}
+.item-actions .act-in{background:var(--green-bg);color:var(--green)}
+.item-actions .act-out{background:var(--red-bg);color:var(--red)}
+.item-actions .act-more{background:#f1f5f9;color:#475569;font-size:18px}
+
+/* ===== Shopping List ===== */
+.shop-suggestion{padding:11px 12px;background:linear-gradient(135deg,#fef3c7 0%,#fef9ee 100%);border:1px solid #fde68a;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px;animation:panelIn .3s var(--ease)}
+.shop-suggestion .s-icon{width:36px;height:36px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.shop-suggestion .s-info{flex:1;min-width:0}
+.shop-suggestion .s-info b{font-size:13px;display:block;margin-bottom:2px}
+.shop-suggestion .s-info small{font-size:11px;color:#92400e}
+.shop-suggestion button{padding:7px 14px;border-radius:8px;border:0;background:var(--amber);color:#fff;cursor:pointer;font-size:12px;font-weight:bold;flex-shrink:0;transition:all .15s var(--ease)}
+.shop-suggestion button:active{transform:scale(.95)}
+.shop-item{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;transition:all .15s var(--ease);animation:slideIn .25s var(--ease)}
+.shop-item:hover{border-color:var(--border-strong)}
+.shop-item.done{opacity:.55;background:#f8fafc}
+.shop-item.done .shop-name{text-decoration:line-through}
+.shop-item .check-box{width:24px;height:24px;border-radius:6px;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s var(--ease);background:var(--surface)}
+.shop-item.done .check-box{background:var(--green);border-color:var(--green);color:#fff}
+.shop-item .shop-info{flex:1;min-width:0}
+.shop-item .shop-name{font-size:13px;font-weight:600;margin-bottom:2px;word-break:break-word}
+.shop-item .shop-meta{font-size:11px;color:var(--text-muted)}
+.shop-item .shop-qty{font-size:13px;font-weight:bold;color:var(--primary);flex-shrink:0}
+.shop-item .shop-del{width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--red);cursor:pointer;font-size:16px;flex-shrink:0}
+.shop-item .shop-del:hover{background:var(--red-bg)}
+
+/* ===== Progress & Misc ===== */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);animation:panelIn .3s var(--ease)}
+.panel h3{margin:0 0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+
+.empty{text-align:center;padding:50px 20px;color:var(--text-muted);font-size:13px;line-height:1.8}
+.empty .em-icon{font-size:40px;display:block;margin-bottom:12px;opacity:.5}
+
+/* ===== Buttons ===== */
+.btn-primary{background:var(--primary);color:#fff;transition:all .15s var(--ease);border:0;padding:12px;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-close{background:#f1f5f9;color:#334155;transition:all .15s var(--ease);border:0;padding:12px;border-radius:8px;cursor:pointer;font-family:inherit}
+
+/* ===== Forms & Modal ===== */
 .fld{display:block;margin-bottom:10px;font-size:13px;color:#475569;font-weight:bold}
-.fld input,.fld select{width:100%;padding:10px 12px;margin-top:5px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px;background:var(--surface);transition:border-color .15s var(--ease),box-shadow .15s var(--ease);font-family:inherit;color:var(--text)}
-.fld input:focus,.fld select:focus,input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;align-items:center;justify-content:center;padding:16px}
+.fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;margin-top:5px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px;background:var(--surface);font-family:inherit;color:var(--text);transition:all .15s var(--ease)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:100;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
 .modal-bg.on{display:flex;animation:fadeIn .2s var(--ease)}
-.modal{background:var(--surface);border-radius:14px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .3s var(--ease)}
+.modal{background:var(--surface);border-radius:14px;padding:20px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:slideUp .25s var(--ease)}
 .modal h2{margin:0 0 16px;font-size:16px;font-weight:700}
 .modal .actions{display:flex;gap:8px;margin-top:14px}
-.modal .actions button{flex:1;padding:11px;border-radius:8px;border:0;font-weight:bold;cursor:pointer;transition:all .15s var(--ease)}
-.modal .actions button:active{transform:scale(.97)}
-.btn-primary{background:var(--primary);color:#fff;transition:all .15s var(--ease)}
-.btn-primary:hover{background:var(--primary-dark)}
-.btn-close{background:#f1f5f9;color:#334155}
-.btn-close:hover{background:#e2e8f0}
-.alert{padding:12px;border-radius:10px;margin-bottom:10px;font-size:13px;line-height:1.7}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease);animation:panelIn .35s var(--ease)}
-.panel:hover{box-shadow:var(--shadow-md)}
-.panel h3{margin:0 0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
-.row-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
-.row-item:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.1)}
-.row-item .info{flex:1;min-width:0}
-.row-item .info b{display:block;font-size:14px;margin-bottom:2px}
-.row-item .info small{color:var(--text-muted);font-size:11px}
-.row-item input{width:80px;padding:8px;border:1px solid var(--border-strong);border-radius:6px;text-align:center;font-size:14px;transition:border-color .15s var(--ease),box-shadow .15s var(--ease);font-family:inherit;color:var(--text)}
-.row-item input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
-.log-item{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;transition:border-color .15s var(--ease),transform .15s var(--ease)}
-.log-item:hover{border-color:var(--border-strong)}
+.modal .actions button{flex:1;padding:11px;border-radius:8px;border:0;font-weight:bold;cursor:pointer;font-family:inherit;transition:all .15s var(--ease)}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:20px;width:56px;height:56px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 6px 20px rgba(13,148,136,.4);transition:all .25s var(--ease);display:flex;align-items:center;justify-content:center;line-height:1;padding-bottom:2px;z-index:50}
+.fab:hover{transform:scale(1.08);box-shadow:0 10px 28px rgba(13,148,136,.5);background:var(--primary-dark)}
+.fab:active{transform:scale(.94)}
+
+/* ===== Toast ===== */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(12px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;opacity:0;transition:all .25s var(--ease);z-index:200;pointer-events:none;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== Log ===== */
+.log-item{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;transition:all .15s var(--ease)}
 .log-item .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:700}
 .log-item .body{flex:1;min-width:0}
 .log-item .body b{font-size:13px;display:block;margin-bottom:3px;word-break:break-word}
@@ -90,10 +220,7 @@ button{font-family:inherit}
 .ic.out{background:var(--red-bg);color:var(--red)}
 .ic.adj{background:var(--amber-bg);color:var(--amber)}
 .ic.del{background:var(--red-bg);color:var(--red)}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(12px);background:#0f172a;color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;opacity:0;transition:all .25s var(--ease);z-index:200;pointer-events:none;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.empty{text-align:center;padding:44px 20px;color:var(--text-muted);border:2px dashed var(--border-strong);border-radius:var(--radius);font-size:13px;line-height:1.7}
-.day-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);color:#fff;border-radius:10px;margin:14px 0 8px;font-size:13px;font-weight:700;box-shadow:0 4px 12px rgba(13,148,136,.25);animation:slideIn .3s var(--ease)}
+.day-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);color:#fff;border-radius:10px;margin:14px 0 8px;font-size:13px;font-weight:700;box-shadow:0 4px 12px rgba(13,148,136,.25)}
 
 .emoji-cal{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;background:#ffffff;border-radius:4px;width:26px;height:26px;border:1px solid #d1d5db;box-shadow:inset 0 0 2px rgba(0,0,0,0.1),0 1px 3px rgba(0,0,0,0.2);flex-shrink:0;position:relative;direction:ltr}
 .emoji-cal .cal-top{background:#ea4335;width:100%;height:7px;border-top-left-radius:3px;border-top-right-radius:3px;position:relative}
@@ -102,15 +229,14 @@ button{font-family:inherit}
 .emoji-cal .cal-day{font-family:Arial,sans-serif;font-size:11px;font-weight:900;color:#202124;line-height:1;margin-top:1px}
 .emoji-cal .cal-month{font-family:Arial,sans-serif;font-size:6.5px;font-weight:bold;color:#ea4335;text-transform:uppercase;line-height:1;margin-top:1px;letter-spacing:-0.2px}
 
-.donut-chart{position:relative;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.donut-inner{width:80px;height:80px;background:var(--surface);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 1px 4px rgba(0,0,0,0.06)}
+.donut-chart{position:relative;width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.donut-inner{width:86px;height:86px;background:var(--surface);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 1px 4px rgba(0,0,0,0.08)}
 .donut-inner span{font-size:10px;color:var(--text-muted);margin-bottom:2px}
 .donut-inner b{font-size:13px;font-weight:bold;color:var(--text)}
 .legend-item{display:flex;align-items:center;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--border)}
 .legend-item:last-child{border-bottom:0}
 .legend-color{width:10px;height:10px;border-radius:3px;margin-left:6px;flex-shrink:0;display:inline-block;vertical-align:middle}
 
-/* ====== المحادثة ====== */
 .chat-container{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:400px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f1f5f9}
 .chat-msg{display:flex;max-width:82%;animation:msgIn .25s var(--ease)}
@@ -124,18 +250,15 @@ button{font-family:inherit}
 .chat-time{font-size:9px;opacity:.65;margin-top:5px;text-align:left}
 .chat-msg.mine .chat-time{color:rgba(255,255,255,.9)}
 .chat-input-bar{display:flex;gap:8px;padding:10px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
-.chat-input-bar input{flex:1;padding:11px 16px;border:1px solid var(--border-strong);border-radius:99px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.chat-input-bar input{flex:1;padding:11px 16px;border:1px solid var(--border-strong);border-radius:99px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text)}
 .chat-input-bar input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
-.chat-input-bar button{padding:0 22px;border-radius:99px;border:0;background:var(--primary);color:#fff;cursor:pointer;font-weight:bold;font-family:inherit;font-size:14px;transition:all .15s var(--ease)}
-.chat-input-bar button:hover{background:var(--primary-dark)}
-.chat-input-bar button:active{transform:scale(.95)}
-.chat-input-bar button:disabled{opacity:.5;cursor:not-allowed}
-@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.chat-input-bar button{padding:0 22px;border-radius:99px;border:0;background:var(--primary);color:#fff;cursor:pointer;font-weight:bold;font-family:inherit;font-size:14px}
 
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
-@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -145,27 +268,38 @@ button{font-family:inherit}
 <div id="errbar" style="display:none;position:fixed;top:0;left:0;right:0;background:#dc2626;color:#fff;padding:10px;z-index:9999;text-align:center;font-size:13px"></div>
 
 <div id="app" style="display:none">
-  <div class="hd">
-    <h1>مخزون المنزل</h1>
-  </div>
+<div class="hd">
+  <button class="menu-btn" onclick="App.toggleDrawer()" aria-label="فتح القائمة">☰</button>
+  <h1>مخزون المنزل</h1>
+</div>
 
-  <div class="tabs">
-    <button class="on" data-tab="stock" onclick="App.tab('stock')">المخزون</button>
-    <button data-tab="audit" onclick="App.tab('audit')">الجرد</button>
-    <button data-tab="log" onclick="App.tab('log')">السجل</button>
-    <button data-tab="stats" onclick="App.tab('stats')">التقارير</button>
-    <button data-tab="chat" id="chatTabBtn" onclick="App.tab('chat')" style="display:none">💬 المحادثة</button>
-    <button data-tab="settings" onclick="App.tab('settings')">⚙️ الإعدادات</button>
+<div class="drawer-overlay" id="drawerOverlay" onclick="App.toggleDrawer()"></div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>القائمة</h2>
+    <button class="drawer-close" onclick="App.toggleDrawer()" aria-label="إغلاق">✕</button>
   </div>
+  <nav class="drawer-nav">
+    <button class="on" data-tab="stock" onclick="App.tab('stock')"><span class="icon">📦</span> المخزون</button>
+    <button data-tab="shopping" onclick="App.tab('shopping')"><span class="icon">🛒</span> المشتريات <span id="shop-badge"></span></button>
+    <button data-tab="audit" onclick="App.tab('audit')"><span class="icon">📋</span> الجرد</button>
+    <button data-tab="log" onclick="App.tab('log')"><span class="icon">📜</span> السجل</button>
+    <button data-tab="stats" onclick="App.tab('stats')"><span class="icon">📊</span> التقارير</button>
+    <button data-tab="chat" id="chatTabBtn" onclick="App.tab('chat')" style="display:none"><span class="icon">💬</span> المحادثة</button>
+    <button data-tab="settings" onclick="App.tab('settings')"><span class="icon">⚙️</span> الإعدادات</button>
+  </nav>
+</div>
 
   <div id="screen-stock"></div>
+  <div id="screen-shopping" style="display:none"></div>
   <div id="screen-audit" style="display:none"></div>
   <div id="screen-log" style="display:none"></div>
   <div id="screen-stats" style="display:none"></div>
   <div id="screen-chat" style="display:none"></div>
   <div id="screen-settings" style="display:none"></div>
 
-  <button class="fab" onclick="App.newItem()" title="إضافة صنف">+</button>
+  <button class="fab" id="fabBtn" onclick="App.onFab()" title="إضافة">+</button>
 </div>
 
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)App.closeModal()">
@@ -193,23 +327,29 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v3';
-  var APP_VERSION = '3.7.0';
+  var APP_VERSION = '4.0.0';
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
+  var CAT_ICONS = {
+    'مواد غذائية': '🍚', 'منظفات': '🧴', 'أدوات منزلية': '🏠',
+    'عناية شخصية': '🧼', 'أدوية': '💊', 'معلبات': '🥫',
+    'مشروبات': '🥤', 'بهارات': '🌶️', 'أخرى': '📦'
+  };
 
-  var state = { items: [], log: [], currency: 'ج.م', myName: '', deviceId: '', chat: [] };
+  var state = { items: [], log: [], shopping: [], currency: 'ج.م', myName: '', deviceId: '', chat: [] };
   var audit = {};
-  var ui = { cat: 'all', status: 'all', q: '', sort: 'name', logF: 'all', logDate: 'all', logQ: '' };
-  var dbRef = null;
-  var chatRef = null;
-  var stockSearchTimer = null;
-  var logSearchTimer = null;
+  var ui = { cat: 'all', status: 'all', q: '', sort: 'name', logF: 'all', logDate: 'all', logQ: '', shopF: 'active', currentTab: 'stock' };
+  var dbRef = null, chatRef = null;
+  var stockSearchTimer = null, logSearchTimer = null;
 
   function esc(s){ if(s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
   function fmt(n){ n = num(n); return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
   function uid(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
   function $(id){ return document.getElementById(id); }
+  function catIcon(cat){ return CAT_ICONS[cat] || '📦'; }
+  function status(it){ var q = num(it.qty), m = num(it.minQty); if(q <= 0) return 'out'; if(m > 0 && q <= m) return 'low'; return 'ok'; }
+  function findItem(id){ for(var i=0;i<state.items.length;i++) if(state.items[i].id === id) return state.items[i]; return null; }
 
   function toast(msg){
     var t = $('toast'); t.textContent = msg; t.className = 'toast on';
@@ -217,32 +357,30 @@ var App = (function(){
   }
 
   function save(){
-    try { localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, currency: state.currency})); } catch(e){ toast('تعذر الحفظ'); }
+    try { localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency})); } catch(e){ toast('تعذر الحفظ'); }
     if(dbRef) {
-      dbRef.set({items: state.items, log: state.log, currency: state.currency}).catch(function(e){ console.log("Sync failed", e); });
+      dbRef.set({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}).catch(function(e){ console.log("Sync failed", e); });
     }
   }
 
   function load(){
     try {
-      // الهوية الشخصية
       state.myName = localStorage.getItem('my_name') || '';
       state.deviceId = localStorage.getItem('my_device_id');
       if (!state.deviceId) {
         state.deviceId = 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
         localStorage.setItem('my_device_id', state.deviceId);
       }
-      // البيانات
       var raw = localStorage.getItem(KEY);
       if(raw) {
         var p = JSON.parse(raw);
         if(p && typeof p === 'object'){
           state.items = Array.isArray(p.items) ? p.items : [];
           state.log = Array.isArray(p.log) ? p.log : [];
+          state.shopping = Array.isArray(p.shopping) ? p.shopping : [];
           state.currency = p.currency || 'ج.م';
         }
       }
-      // المحادثة المخزنة
       try {
         var chatCache = localStorage.getItem('chat_cache');
         if (chatCache) state.chat = JSON.parse(chatCache) || [];
@@ -253,36 +391,33 @@ var App = (function(){
   function syncMerge(local, remote) {
     if (!remote) return local;
     if (!local) return remote;
-    var merged = { items: [], log: [], currency: local.currency || remote.currency || 'ج.م' };
-    var itemMap = {};
-    var remoteItems = Array.isArray(remote.items) ? remote.items : [];
-    var localItems = Array.isArray(local.items) ? local.items : [];
-    for (var i = 0; i < remoteItems.length; i++) {
-      if (remoteItems[i] && remoteItems[i].id) itemMap[remoteItems[i].id] = remoteItems[i];
+    var merged = { items: [], log: [], shopping: [], currency: local.currency || remote.currency || 'ج.م' };
+    function mergeById(arr1, arr2, timeKey) {
+      var map = {}, result = [];
+      (arr2 || []).forEach(function(x){ if(x && x.id) map[x.id] = x; });
+      (arr1 || []).forEach(function(x){
+        if(!x || !x.id) return;
+        var r = map[x.id];
+        if(r){
+          var lT = x[timeKey] || x.createdAt || 0;
+          var rT = r[timeKey] || r.createdAt || 0;
+          result.push(lT >= rT ? x : r);
+          delete map[x.id];
+        } else {
+          result.push(x);
+        }
+      });
+      for(var id in map) if(map.hasOwnProperty(id)) result.push(map[id]);
+      return result;
     }
-    for (var j = 0; j < localItems.length; j++) {
-      var lItem = localItems[j];
-      if (!lItem || !lItem.id) continue;
-      var rItem = itemMap[lItem.id];
-      if (rItem) {
-        var lTime = lItem.updatedAt || lItem.createdAt || 0;
-        var rTime = rItem.updatedAt || rItem.createdAt || 0;
-        merged.items.push(lTime >= rTime ? lItem : rItem);
-        delete itemMap[lItem.id];
-      } else {
-        merged.items.push(lItem);
-      }
-    }
-    for (var id in itemMap) if (itemMap.hasOwnProperty(id)) merged.items.push(itemMap[id]);
-    
+    merged.items = mergeById(local.items || [], remote.items || [], 'updatedAt');
     var logMap = {};
-    var remoteLog = Array.isArray(remote.log) ? remote.log : [];
-    var localLog = Array.isArray(local.log) ? local.log : [];
-    for (var k = 0; k < remoteLog.length; k++) if (remoteLog[k] && remoteLog[k].id) logMap[remoteLog[k].id] = remoteLog[k];
-    for (var m = 0; m < localLog.length; m++) if (localLog[m] && localLog[m].id) logMap[localLog[m].id] = localLog[m];
-    for (var logId in logMap) if (logMap.hasOwnProperty(logId)) merged.log.push(logMap[logId]);
-    merged.log.sort(function(a, b) { return b.at - a.at; });
-    if (merged.log.length > 3000) merged.log.length = 3000;
+    (remote.log || []).forEach(function(x){ if(x && x.id) logMap[x.id] = x; });
+    (local.log || []).forEach(function(x){ if(x && x.id) logMap[x.id] = x; });
+    for(var id in logMap) if(logMap.hasOwnProperty(id)) merged.log.push(logMap[id]);
+    merged.log.sort(function(a,b){ return b.at - a.at; });
+    if(merged.log.length > 3000) merged.log.length = 3000;
+    merged.shopping = mergeById(local.shopping || [], remote.shopping || [], 'updatedAt');
     return merged;
   }
 
@@ -294,53 +429,37 @@ var App = (function(){
       var db = firebase.database();
       dbRef = db.ref('inventory_sync/' + syncCode);
       chatRef = db.ref('chats/' + syncCode);
-      
-      // مزامنة البيانات
       dbRef.on('value', function(snap) {
         var data = snap.val();
-        var incoming = syncMerge({items: state.items, log: state.log, currency: state.currency}, data);
-        var currentStr = JSON.stringify({items: state.items, log: state.log, currency: state.currency});
+        var incoming = syncMerge({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}, data);
+        var currentStr = JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency});
         var incomingStr = JSON.stringify(incoming);
         if (currentStr !== incomingStr) {
-          state.items = incoming.items;
-          state.log = incoming.log;
-          state.currency = incoming.currency;
-          localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, currency: state.currency}));
+          state.items = incoming.items; state.log = incoming.log; state.shopping = incoming.shopping; state.currency = incoming.currency;
+          localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}));
           renderAll();
         }
         var dataStr = JSON.stringify(data);
-        if (JSON.stringify({items: state.items, log: state.log, currency: state.currency}) !== dataStr) {
-          dbRef.set({items: state.items, log: state.log, currency: state.currency});
+        if (JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}) !== dataStr) {
+          dbRef.set({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency});
         }
       });
-      
-      // مزامنة المحادثة
       chatRef.limitToLast(100).on('value', function(snap) {
         var val = snap.val() || {};
         var msgs = [];
-        for (var key in val) {
-          if (val.hasOwnProperty(key)) {
-            var m = val[key];
-            m._key = key;
-            msgs.push(m);
-          }
-        }
-        msgs.sort(function(a, b) { return a.at - b.at; });
+        for (var key in val) { if (val.hasOwnProperty(key)) { var m = val[key]; m._key = key; msgs.push(m); } }
+        msgs.sort(function(a,b){ return a.at - b.at; });
         state.chat = msgs;
         try { localStorage.setItem('chat_cache', JSON.stringify(msgs)); } catch(e) {}
-        renderChat();
+        if (ui.currentTab === 'chat') renderChat();
         updateChatBadge();
       });
-      
-      // إظهار تاب المحادثة
-      var chatTab = $('chatTabBtn');
-      if (chatTab) chatTab.style.display = '';
-      
+      var ct = $('chatTabBtn'); if(ct) ct.style.display = '';
     } catch(e) { console.error("Firebase init error", e); }
   }
 
   function connectSync() {
-    var code = prompt("أدخل كود المزامنة (مثال: 123456) لتوحيد البيانات بين هاتفيك:");
+    var code = prompt("أدخل كود المزامنة (مثال: 123456):");
     if(!code) return;
     localStorage.setItem('sync_code', code.trim());
     toast("جاري ربط الجهاز...");
@@ -348,9 +467,9 @@ var App = (function(){
   }
 
   function disconnectSync() {
-    if(!confirm("هل تريد إلغاء المزامنة مع الهاتف الآخر؟\n(المحادثة ستعمل فقط عند تفعيل المزامنة)")) return;
+    if(!confirm("إلغاء المزامنة؟")) return;
     localStorage.removeItem('sync_code');
-    toast("تم إلغاء المزامنة");
+    toast("تم الإلغاء");
     setTimeout(function(){ window.location.reload(); }, 1000);
   }
 
@@ -358,20 +477,22 @@ var App = (function(){
     state.myName = (v || '').trim();
     localStorage.setItem('my_name', state.myName);
     toast('تم حفظ اسمك');
-    renderChat();
     renderSettings();
   }
 
-  function status(it){ var q = num(it.qty), m = num(it.minQty); if(q <= 0) return 'out'; if(m > 0 && q <= m) return 'low'; return 'ok'; }
-  function findItem(id){ for(var i=0;i<state.items.length;i++) if(state.items[i].id === id) return state.items[i]; return null; }
   function pushLog(o){ var e = { id: uid(), at: Date.now(), note: '', price: 0 }; for(var k in o) if(Object.prototype.hasOwnProperty.call(o, k)) e[k] = o[k]; state.log.unshift(e); if(state.log.length > 3000) state.log.length = 3000; }
 
   function boot(){
     load();
     initSync();
     if(!state.items.length && !state.log.length){
-      var demo = [ { name:'أرز', category:'مواد غذائية', unit:'كجم', qty:5, minQty:2, price:35 }, { name:'سكر', category:'مواد غذائية', unit:'كجم', qty:1, minQty:2, price:28 }, { name:'زيت', category:'مواد غذائية', unit:'لتر', qty:3, minQty:1, price:65 }, { name:'صابون غسيل', category:'منظفات', unit:'علبة', qty:0, minQty:1, price:22 } ];
-      for(var i=0;i<demo.length;i++){ demo[i].id = uid(); demo[i].createdAt = Date.now(); demo[i].updatedAt = Date.now(); demo[i].note = ''; state.items.push(demo[i]); }
+      var demo = [
+        { name:'أرز', category:'مواد غذائية', unit:'كجم', qty:5, minQty:2, price:35 },
+        { name:'سكر', category:'مواد غذائية', unit:'كجم', qty:1, minQty:2, price:28 },
+        { name:'زيت', category:'مواد غذائية', unit:'لتر', qty:3, minQty:1, price:65 },
+        { name:'صابون غسيل', category:'منظفات', unit:'علبة', qty:0, minQty:1, price:22 }
+      ];
+      demo.forEach(function(d){ d.id = uid(); d.createdAt = Date.now(); d.updatedAt = Date.now(); d.note = ''; state.items.push(d); });
       save();
     }
     renderAll();
@@ -379,620 +500,887 @@ var App = (function(){
 
   function renderAll(){
     try { renderStock(); } catch(e){ console.error(e); }
+    try { renderShopping(); } catch(e){ console.error(e); }
     try { renderAudit(); } catch(e){ console.error(e); }
     try { renderLog(); } catch(e){ console.error(e); }
     try { renderStats(); } catch(e){ console.error(e); }
-    try { renderChat(); } catch(e){ console.error(e); }
+    try { if(ui.currentTab==='chat') renderChat(); } catch(e){ console.error(e); }
     try { renderSettings(); } catch(e){ console.error(e); }
+    try { updateShopBadge(); } catch(e){ console.error(e); }
   }
 
+  /* ============= STOCK (List View) ============= */
   function renderStock(){
     var totVal = 0, low = 0, out = 0;
-    for(var i=0;i<state.items.length;i++){ var it = state.items[i]; totVal += num(it.qty) * num(it.price); var st = status(it); if(st === 'low') low++; if(st === 'out') out++; }
-    var html = '<div class="stat"><div><b>'+state.items.length+'</b><span>الأصناف</span></div><div><b>'+fmt(totVal)+'</b><span>قيمة ('+esc(state.currency)+')</span></div><div><b style="color:var(--amber)">'+low+'</b><span>منخفض</span></div><div><b style="color:var(--red)">'+out+'</b><span>نافد</span></div></div>';
-    html += '<div style="display:flex;gap:8px;margin-bottom:10px"><input id="searchBox" placeholder="ابحث..." value="'+esc(ui.q)+'" oninput="App.setSearch(this.value)" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:var(--surface)"><select onchange="App.setSort(this.value)" style="padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface);color:var(--text);font-family:inherit"><option value="name"'+(ui.sort==='name'?' selected':'')+'>الاسم</option><option value="qty"'+(ui.sort==='qty'?' selected':'')+'>الأقل كمية</option><option value="value"'+(ui.sort==='value'?' selected':'')+'>الأعلى قيمة</option></select></div>';
-    var sts = [ {k:'all',t:'الكل'}, {k:'ok',t:'متوفر'}, {k:'low',t:'منخفض'}, {k:'out',t:'نافد'} ];
-    html += '<div style="display:flex;gap:6px;margin-bottom:8px;overflow-x:auto">';
-    for(var s=0;s<sts.length;s++){ var x = sts[s]; html += '<button onclick="App.setStatus(\''+x.k+'\')" style="padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:'+(ui.status===x.k?'var(--primary)':'var(--surface)')+';color:'+(ui.status===x.k?'#fff':'var(--text-muted)')+';font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s var(--ease)">'+x.t+'</button>'; }
+    state.items.forEach(function(it){ totVal += num(it.qty) * num(it.price); var st = status(it); if(st==='low') low++; if(st==='out') out++; });
+
+    var html = '<div class="stat-strip">';
+    html += '<div class="stat-cell"><b>' + state.items.length + '</b><span>صنف</span></div>';
+    html += '<div class="stat-cell"><b>' + fmt(totVal) + '</b><span>' + esc(state.currency) + '</span></div>';
+    html += '<div class="stat-cell"><b style="color:var(--amber)">' + low + '</b><span>منخفض</span></div>';
+    html += '<div class="stat-cell"><b style="color:var(--red)">' + out + '</b><span>نافد</span></div>';
     html += '</div>';
-    var seen = {}, cats = []; for(var c=0;c<state.items.length;c++){ var cc = state.items[c].category; if(cc && !seen[cc]){ seen[cc] = 1; cats.push(cc); } }
-    if(cats.length){ html += '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto"><button onclick="App.setCat(\'all\')" style="padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:'+(ui.cat==='all'?'var(--primary)':'var(--surface)')+';color:'+(ui.cat==='all'?'#fff':'var(--text-muted)')+';font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s var(--ease)">كل الفئات</button>'; for(var k=0;k<cats.length;k++){ html += '<button onclick="App.setCat(\''+esc(cats[k])+'\')" style="padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:'+(ui.cat===cats[k]?'var(--primary)':'var(--surface)')+';color:'+(ui.cat===cats[k]?'#fff':'var(--text-muted)')+';font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s var(--ease)">'+esc(cats[k])+'</button>'; } html += '</div>'; }
-    var list = []; for(var n=0;n<state.items.length;n++){ var item = state.items[n]; if(ui.cat !== 'all' && item.category !== ui.cat) continue; if(ui.status !== 'all' && status(item) !== ui.status) continue; if(ui.q){ var hay = (item.name + ' ' + (item.category||'') + ' ' + (item.note||'')).toLowerCase(); if(hay.indexOf(ui.q) === -1) continue; } list.push(item); }
-    list.sort(function(a, b){ if(ui.sort === 'name') return (a.name||'').localeCompare(b.name||''); if(ui.sort === 'qty') return num(a.qty) - num(b.qty); return (num(b.qty)*num(b.price)) - (num(a.qty)*num(a.price)); });
-    if(!list.length){ html += '<div class="empty">' + (state.items.length ? 'لا توجد نتائج' : 'لا يوجد أصناف — اضغط زر + للإضافة') + '</div>'; } else { html += '<div class="cards">'; for(var m=0;m<list.length;m++){ var l = list[m]; var st2 = status(l); html += '<div class="card '+st2+'"><h3>'+esc(l.name)+'</h3><div class="qty">'+fmt(l.qty)+' <span style="font-size:12px;color:var(--text-muted)">'+esc(l.unit||'')+'</span></div><div class="meta">'+esc(l.category||'عام')+' • حد التنبيه: '+fmt(l.minQty) + (num(l.price)>0 ? ' • '+fmt(num(l.qty)*num(l.price))+' '+esc(state.currency) : '') + '</div><div class="row"><button class="btn-in" onclick="App.openOp(\''+l.id+'\',\'in\')">+ إضافة</button><button class="btn-out" onclick="App.openOp(\''+l.id+'\',\'out\')">− سحب</button><button class="btn-gray" onclick="App.openMenu(\''+l.id+'\')">⋯</button></div></div>'; } html += '</div>'; }
+
+    html += '<div class="search-row">';
+    html += '<div class="search-box"><input id="searchBox" placeholder="ابحث في المخزون..." value="' + esc(ui.q) + '" oninput="App.setSearch(this.value)"></div>';
+    html += '<select class="filter-btn" onchange="App.setSort(this.value)" style="padding:0 10px"><option value="name"' + (ui.sort==='name'?' selected':'') + '>الاسم</option><option value="qty"' + (ui.sort==='qty'?' selected':'') + '>الأقل</option><option value="value"' + (ui.sort==='value'?' selected':'') + '>الأغلى</option></select>';
+    html += '</div>';
+
+    var sts = [{k:'all',t:'الكل'},{k:'ok',t:'✓ متوفر'},{k:'low',t:'⚠ منخفض'},{k:'out',t:'✕ نافد'}];
+    html += '<div class="chips">';
+    sts.forEach(function(x){ html += '<button class="chip' + (ui.status===x.k?' on':'') + '" onclick="App.setStatus(\''+x.k+'\')">'+x.t+'</button>'; });
+    html += '</div>';
+
+    var seen = {}, cats = [];
+    state.items.forEach(function(it){ if(it.category && !seen[it.category]){ seen[it.category]=1; cats.push(it.category); } });
+    if(cats.length){
+      html += '<div class="chips">';
+      html += '<button class="chip' + (ui.cat==='all'?' on':'') + '" onclick="App.setCat(\'all\')">كل الفئات</button>';
+      cats.forEach(function(c){ html += '<button class="chip' + (ui.cat===c?' on':'') + '" onclick="App.setCat(\''+esc(c)+'\')">' + catIcon(c) + ' ' + esc(c) + '</button>'; });
+      html += '</div>';
+    }
+
+    var list = state.items.filter(function(item){
+      if(ui.cat !== 'all' && item.category !== ui.cat) return false;
+      if(ui.status !== 'all' && status(item) !== ui.status) return false;
+      if(ui.q){ var hay = (item.name+' '+(item.category||'')+' '+(item.note||'')).toLowerCase(); if(hay.indexOf(ui.q) === -1) return false; }
+      return true;
+    });
+
+    list.sort(function(a,b){
+      if(ui.sort==='name') return (a.name||'').localeCompare(b.name||'');
+      if(ui.sort==='qty') return num(a.qty) - num(b.qty);
+      return (num(b.qty)*num(b.price)) - (num(a.qty)*num(a.price));
+    });
+
+    if(!list.length){
+      html += '<div class="empty"><span class="em-icon">📦</span>' + (state.items.length ? 'لا توجد نتائج مطابقة' : 'لا يوجد أصناف بعد — اضغط زر + للإضافة') + '</div>';
+    } else {
+      html += '<div class="list">';
+      list.forEach(function(l){
+        var st = status(l);
+        var stLabel = st==='out'?'نافد':st==='low'?'منخفض':'متوفر';
+        html += '<div class="item-row ' + st + '">';
+        html += '<div class="item-icon">' + catIcon(l.category) + '</div>';
+        html += '<div class="item-info">';
+        html += '<div class="item-name">' + esc(l.name) + '</div>';
+        html += '<div class="item-meta"><span class="dot"></span>' + esc(l.category||'عام') + ' • ' + stLabel + (num(l.price)>0?' • '+fmt(num(l.price))+' '+esc(state.currency):'') + '</div>';
+        html += '</div>';
+        html += '<div class="item-qty"><b>' + fmt(l.qty) + '</b><small>' + esc(l.unit||'') + '</small></div>';
+        html += '<div class="item-actions">';
+        html += '<button class="act-in" onclick="App.openOp(\''+l.id+'\',\'in\')" title="إضافة">+</button>';
+        html += '<button class="act-out" onclick="App.openOp(\''+l.id+'\',\'out\')" title="سحب">−</button>';
+        html += '<button class="act-more" onclick="App.openMenu(\''+l.id+'\')" title="المزيد">⋯</button>';
+        html += '</div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
     $('screen-stock').innerHTML = html;
   }
 
+  /* ============= SHOPPING LIST ============= */
+  function getAutoSuggestions(){
+    var active = state.shopping.filter(function(s){ return !s.done; });
+    var activeNames = active.map(function(s){ return (s.name||'').toLowerCase(); });
+    var suggestions = [];
+    state.items.forEach(function(item){
+      var st = status(item);
+      if(st === 'ok') return;
+      if(activeNames.indexOf(item.name.toLowerCase()) !== -1) return;
+      var qty = st === 'out' ? Math.max(1, num(item.minQty) * 2) : Math.max(1, (num(item.minQty) * 2) - num(item.qty));
+      suggestions.push({ name: item.name, qty: qty, unit: item.unit||'قطعة', category: item.category||'عام', itemId: item.id });
+    });
+    return suggestions;
+  }
+
+  function renderShopping(){
+    var suggestions = getAutoSuggestions();
+    var active = state.shopping.filter(function(s){ return !s.done; });
+    var done = state.shopping.filter(function(s){ return s.done; });
+
+    var html = '';
+
+    if(suggestions.length){
+      html += '<div class="panel" style="background:linear-gradient(135deg,#fef9ee 0%,#fff 100%);border-color:#fde68a">';
+      html += '<h3>💡 مقترحات تلقائية (' + suggestions.length + ')</h3>';
+      html += '<p style="font-size:12px;color:#92400e;margin:0 0 10px;line-height:1.7">أصناف ناقصة — اضغط لإضافتها لقائمة الشراء:</p>';
+      suggestions.slice(0, 8).forEach(function(s, idx){
+        html += '<div class="shop-suggestion">';
+        html += '<div class="s-icon">' + catIcon(s.category) + '</div>';
+        html += '<div class="s-info"><b>' + esc(s.name) + '</b><small>اشترِ ~' + fmt(s.qty) + ' ' + esc(s.unit) + '</small></div>';
+        html += '<button onclick="App.addToShopping(' + idx + ')">أضف</button>';
+        html += '</div>';
+      });
+      if(suggestions.length > 1){
+        html += '<button onclick="App.addAllSuggestions()" style="width:100%;padding:10px;margin-top:8px;border-radius:8px;border:0;background:var(--amber);color:#fff;font-weight:bold;cursor:pointer;font-family:inherit">➕ إضافة الكل للقائمة</button>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div style="display:flex;gap:6px;margin-bottom:12px">';
+    html += '<button class="chip' + (ui.shopF==='active'?' on':'') + '" onclick="App.setShopFilter(\'active\')">📝 للشراء (' + active.length + ')</button>';
+    html += '<button class="chip' + (ui.shopF==='done'?' on':'') + '" onclick="App.setShopFilter(\'done\')">✓ تم (' + done.length + ')</button>';
+    html += '</div>';
+
+    var showList = ui.shopF==='active' ? active : done;
+    if(!showList.length){
+      html += '<div class="empty"><span class="em-icon">' + (ui.shopF==='active'?'🛒':'✓') + '</span>' + (ui.shopF==='active' ? 'قائمة الشراء فارغة<br><small style="font-size:11px">أضف أصنافاً من المقترحات أو يدوياً</small>' : 'لم تشترِ شيئاً بعد') + '</div>';
+    } else {
+      showList.sort(function(a,b){ return (b.updatedAt||b.addedAt||0) - (a.updatedAt||a.addedAt||0); });
+      showList.forEach(function(item){
+        html += '<div class="shop-item' + (item.done?' done':'') + '">';
+        html += '<div class="check-box" onclick="App.toggleShopping(\''+item.id+'\')">' + (item.done?'✓':'') + '</div>';
+        html += '<div class="shop-info">';
+        html += '<div class="shop-name">' + esc(item.name) + '</div>';
+        html += '<div class="shop-meta">' + esc(item.category||'') + (item.source==='auto'?' • مقترح':'') + '</div>';
+        html += '</div>';
+        html += '<div class="shop-qty">' + fmt(item.qty) + ' ' + esc(item.unit) + '</div>';
+        html += '<button class="shop-del" onclick="App.deleteShopping(\''+item.id+'\')">×</button>';
+        html += '</div>';
+      });
+    }
+    $('screen-shopping').innerHTML = html;
+  }
+
+  function updateShopBadge(){
+    var active = state.shopping.filter(function(s){ return !s.done; }).length;
+    var suggestions = getAutoSuggestions().length;
+    var total = active + suggestions;
+    var badge = $('shop-badge');
+    if(badge){
+      if(total > 0) { badge.className = 'chat-badge'; badge.textContent = total > 99 ? '99+' : total; }
+      else { badge.textContent = ''; badge.className = ''; }
+    }
+  }
+
+  function addToShopping(idx){
+    var suggestions = getAutoSuggestions();
+    if(!suggestions[idx]) return;
+    var s = suggestions[idx];
+    state.shopping.push({
+      id: uid(), name: s.name, qty: s.qty, unit: s.unit, category: s.category,
+      itemId: s.itemId || null, source: 'auto',
+      addedAt: Date.now(), updatedAt: Date.now(), done: false, doneAt: null
+    });
+    save(); renderShopping(); updateShopBadge(); toast('أضيف للقائمة');
+  }
+
+  function addAllSuggestions(){
+    var suggestions = getAutoSuggestions();
+    suggestions.forEach(function(s){
+      state.shopping.push({
+        id: uid(), name: s.name, qty: s.qty, unit: s.unit, category: s.category,
+        itemId: s.itemId || null, source: 'auto',
+        addedAt: Date.now(), updatedAt: Date.now(), done: false, doneAt: null
+      });
+    });
+    save(); renderShopping(); updateShopBadge(); toast('تمت إضافة ' + suggestions.length + ' صنف');
+  }
+
+  function newShoppingItem(){
+    openModal('<h2>إضافة صنف للشراء</h2><form onsubmit="return App.saveShoppingItem(event)"><label class="fld">اسم الصنف *<input name="name" required autocomplete="off"></label><label class="fld">الكمية<input name="qty" type="number" step="any" min="0" value="1"></label><label class="fld">الوحدة<input name="unit" list="sun" value="قطعة"><datalist id="sun">' + UNITS.map(function(u){return '<option value="'+esc(u)+'">'}).join('') + '</datalist></label><label class="fld">الفئة<input name="category" list="scat" placeholder="عام"><datalist id="scat">' + DEF_CATS.map(function(c){return '<option value="'+esc(c)+'">'}).join('') + '</datalist></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">إضافة</button></div></form>');
+  }
+
+  function saveShoppingItem(ev){
+    ev.preventDefault();
+    var f = ev.target;
+    var name = f.name.value.trim();
+    if(!name) return false;
+    state.shopping.push({
+      id: uid(), name: name, qty: num(f.qty.value)||1, unit: f.unit.value.trim()||'قطعة',
+      category: f.category.value.trim()||'عام', itemId: null, source: 'manual',
+      addedAt: Date.now(), updatedAt: Date.now(), done: false, doneAt: null
+    });
+    save(); closeModal(); renderShopping(); updateShopBadge(); toast('تمت الإضافة'); return false;
+  }
+
+  function toggleShopping(id){
+    var s = state.shopping.find(function(x){ return x.id === id; });
+    if(!s) return;
+    s.done = !s.done; s.doneAt = s.done ? Date.now() : null; s.updatedAt = Date.now();
+    if(s.done && s.itemId){
+      var it = findItem(s.itemId);
+      if(it && confirm('هل تريد إضافة هذه الكمية للمخزون؟\n(' + fmt(s.qty) + ' ' + s.unit + ' من ' + it.name + ')')){
+        var before = num(it.qty);
+        it.qty = Math.round((before + num(s.qty)) * 1000) / 1000;
+        it.updatedAt = Date.now();
+        pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'in', qty: s.qty, before: before, after: it.qty, note: 'شراء (قائمة المشتريات)', price: it.price });
+        toast('تم تحديث المخزون');
+        renderStock();
+      }
+    }
+    save(); renderShopping(); updateShopBadge();
+  }
+
+  function deleteShopping(id){
+    state.shopping = state.shopping.filter(function(x){ return x.id !== id; });
+    save(); renderShopping(); updateShopBadge();
+  }
+
+  function setShopFilter(f){ ui.shopF = f; renderShopping(); }
+
+  /* ============= AUDIT ============= */
   function renderAudit(){
-    var html = '<div class="panel"><h3>جرد كامل</h3><p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;line-height:1.7">اكتب الكمية الفعلية لكل صنف، ثم اضغط «تطبيق الجرد» لتسجيل الفروقات.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="App.auditReset()" class="btn-close" style="padding:8px 12px;border-radius:8px;border:0;cursor:pointer;transition:all .15s var(--ease)">تفريغ</button><button onclick="App.auditFill()" class="btn-close" style="padding:8px 12px;border-radius:8px;border:0;cursor:pointer;transition:all .15s var(--ease)">ملء الحالي</button><button onclick="App.auditApply()" class="btn-primary" style="padding:8px 14px;border-radius:8px;border:0;cursor:pointer">تطبيق الجرد</button></div></div>';
-    if(!state.items.length){ html += '<div class="empty">أضف أصنافاً أولاً</div>'; } else { var sorted = state.items.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); }); for(var i=0;i<sorted.length;i++){ var it = sorted[i]; var v = audit[it.id]; var diff = (v === undefined || v === '') ? '' : (num(v) - num(it.qty)); var dtxt = '', dcol = 'var(--text-muted)'; if(diff !== ''){ dtxt = (diff > 0 ? '+' : '') + fmt(diff); dcol = diff > 0 ? 'var(--green)' : diff < 0 ? 'var(--red)' : 'var(--text-muted)'; } html += '<div class="row-item"><div class="info"><b>'+esc(it.name)+'</b><small>'+esc(it.unit||'')+' • بالنظام: '+fmt(it.qty)+'</small></div><input type="number" step="any" data-audit="'+it.id+'" value="'+(v!==undefined ? esc(v) : '')+'" placeholder="الفعلي" oninput="App.auditInput(\''+it.id+'\',this.value)"><span style="font-size:12px;font-weight:bold;color:'+dcol+';min-width:44px;text-align:center" id="diff-'+it.id+'">'+dtxt+'</span></div>'; } }
+    var html = '<div class="panel"><h3>📋 جرد كامل</h3><p style="font-size:13px;color:var(--text-muted);margin:0 0 12px;line-height:1.7">اكتب الكمية الفعلية لكل صنف، ثم اضغط «تطبيق الجرد».</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="App.auditReset()" class="btn-close" style="padding:8px 14px;font-size:13px">تفريغ</button><button onclick="App.auditFill()" class="btn-close" style="padding:8px 14px;font-size:13px">ملء الحالي</button><button onclick="App.auditApply()" class="btn-primary" style="padding:8px 16px;font-size:13px">تطبيق</button></div></div>';
+    if(!state.items.length){ html += '<div class="empty"><span class="em-icon">📋</span>أضف أصنافاً أولاً</div>'; }
+    else {
+      var sorted = state.items.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); });
+      html += '<div class="list">';
+      sorted.forEach(function(it){
+        var v = audit[it.id];
+        var diff = (v === undefined || v === '') ? '' : (num(v) - num(it.qty));
+        var dtxt = '', dcol = 'var(--text-muted)';
+        if(diff !== ''){ dtxt = (diff>0?'+':'') + fmt(diff); dcol = diff>0?'var(--green)':diff<0?'var(--red)':'var(--text-muted)'; }
+        html += '<div class="item-row"><div class="item-icon">' + catIcon(it.category) + '</div><div class="item-info"><div class="item-name">' + esc(it.name) + '</div><div class="item-meta">' + esc(it.unit||'') + ' • بالنظام: ' + fmt(it.qty) + '</div></div>';
+        html += '<input type="number" step="any" data-audit="' + it.id + '" value="' + (v!==undefined ? esc(v) : '') + '" placeholder="الفعلي" oninput="App.auditInput(\''+it.id+'\',this.value)" style="width:70px;padding:8px;border:1px solid var(--border-strong);border-radius:8px;text-align:center;font-size:13px;font-family:inherit">';
+        html += '<span style="font-size:12px;font-weight:bold;color:' + dcol + ';min-width:44px;text-align:center" id="diff-' + it.id + '">' + dtxt + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
     $('screen-audit').innerHTML = html;
   }
 
+  /* ============= LOG ============= */
   function renderLog(){
-    var DAY = 86400000;
-    var now = Date.now();
-    var nowD = new Date();
-    var dateFilters = [ {k:'all', t:'الكل'}, {k:'today', t:'اليوم'}, {k:'week', t:'7 أيام'}, {k:'month', t:'هذا الشهر'}, {k:'30d', t:'30 يوم'} ];
-    var typeFilters = [ {k:'all', t:'الكل'}, {k:'in', t:'إضافات'}, {k:'out', t:'سحب'}, {k:'adjust', t:'جرد'}, {k:'del', t:'حذف'} ];
-    var fromTs = 0;
+    var DAY = 86400000, now = Date.now(), nowD = new Date();
     var todayStart = new Date(); todayStart.setHours(0,0,0,0);
+    var fromTs = 0;
     if (ui.logDate === 'today') fromTs = todayStart.getTime();
     else if (ui.logDate === 'week') fromTs = now - 7*DAY;
     else if (ui.logDate === 'month') fromTs = new Date(nowD.getFullYear(), nowD.getMonth(), 1).getTime();
     else if (ui.logDate === '30d') fromTs = now - 30*DAY;
 
-    var rows = [];
-    for (var i=0; i<state.log.length; i++){
-      var l = state.log[i];
-      if (l.at < fromTs) continue;
-      if (ui.logF !== 'all' && l.type !== ui.logF) continue;
-      if (ui.logQ){ var hay = (l.itemName + ' ' + (l.note||'')).toLowerCase(); if (hay.indexOf(ui.logQ) === -1) continue; }
-      rows.push(l);
-    }
-    var sumIn = 0, sumOut = 0;
-    for (var s=0; s<rows.length; s++){ if (rows[s].type === 'in') sumIn += num(rows[s].qty); if (rows[s].type === 'out') sumOut += num(rows[s].qty); }
+    var rows = state.log.filter(function(l){
+      if(l.at < fromTs) return false;
+      if(ui.logF !== 'all' && l.type !== ui.logF) return false;
+      if(ui.logQ){ var hay = (l.itemName+' '+(l.note||'')).toLowerCase(); if(hay.indexOf(ui.logQ)===-1) return false; }
+      return true;
+    });
 
-    var groups = {}, groupOrder = [];
-    for (var g=0; g<rows.length; g++){
-      var lg = rows[g]; var dd = new Date(lg.at);
-      var key = dd.getFullYear() + '-' + (dd.getMonth()+1) + '-' + dd.getDate();
-      if (!groups[key]) { groups[key] = []; groupOrder.push(key); }
+    var sumIn = 0, sumOut = 0;
+    rows.forEach(function(r){ if(r.type==='in') sumIn += num(r.qty); if(r.type==='out') sumOut += num(r.qty); });
+
+    var groups = {}, order = [];
+    rows.forEach(function(lg){
+      var dd = new Date(lg.at);
+      var key = dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate();
+      if(!groups[key]) { groups[key]=[]; order.push(key); }
       groups[key].push(lg);
-    }
+    });
 
     var html = '';
-    html += '<div style="margin-bottom:10px"><input id="logSearchBox" placeholder="🔍 ابحث في السجل..." value="'+esc(ui.logQ)+'" oninput="App.setLogSearch(this.value)" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)"></div>';
+    html += '<div class="search-box" style="margin-bottom:10px"><input id="logSearchBox" placeholder="ابحث في السجل..." value="'+esc(ui.logQ)+'" oninput="App.setLogSearch(this.value)"></div>';
 
-    html += '<div style="display:flex;gap:6px;margin-bottom:8px;overflow-x:auto">';
-    for (var df=0; df<dateFilters.length; df++){ var dff = dateFilters[df]; html += '<button onclick="App.setLogDate(\''+dff.k+'\')" style="padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:'+(ui.logDate===dff.k?'var(--primary)':'var(--surface)')+';color:'+(ui.logDate===dff.k?'#fff':'var(--text-muted)')+';font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s var(--ease)">'+dff.t+'</button>'; }
+    var dfs = [{k:'all',t:'الكل'},{k:'today',t:'اليوم'},{k:'week',t:'7 أيام'},{k:'month',t:'هذا الشهر'},{k:'30d',t:'30 يوم'}];
+    html += '<div class="chips">';
+    dfs.forEach(function(x){ html += '<button class="chip'+(ui.logDate===x.k?' on':'')+'" onclick="App.setLogDate(\''+x.k+'\')">'+x.t+'</button>'; });
     html += '</div>';
 
-    html += '<div style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto">';
-    for (var tf=0; tf<typeFilters.length; tf++){ var tff = typeFilters[tf]; html += '<button onclick="App.setLogFilter(\''+tff.k+'\')" style="padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:'+(ui.logF===tff.k?'var(--primary)':'var(--surface)')+';color:'+(ui.logF===tff.k?'#fff':'var(--text-muted)')+';font-size:12px;white-space:nowrap;cursor:pointer;transition:all .15s var(--ease)">'+tff.t+'</button>'; }
+    var tfs = [{k:'all',t:'الكل'},{k:'in',t:'↑ إضافة'},{k:'out',t:'↓ سحب'},{k:'adjust',t:'= جرد'},{k:'del',t:'× حذف'}];
+    html += '<div class="chips">';
+    tfs.forEach(function(x){ html += '<button class="chip'+(ui.logF===x.k?' on':'')+'" onclick="App.setLogFilter(\''+x.k+'\')">'+x.t+'</button>'; });
     html += '</div>';
 
     if (rows.length){
       html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">';
-      html += '<div style="background:var(--green-bg);padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--green);margin-bottom:2px">إجمالي الإضافة</div><div style="font-size:15px;font-weight:bold;color:var(--green)">+'+fmt(sumIn)+'</div></div>';
-      html += '<div style="background:var(--red-bg);padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--red);margin-bottom:2px">إجمالي السحب</div><div style="font-size:15px;font-weight:bold;color:var(--red)">−'+fmt(sumOut)+'</div></div>';
-      html += '<div style="background:#f1f5f9;padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">الحركات</div><div style="font-size:15px;font-weight:bold;color:var(--text)">'+rows.length+'</div></div>';
+      html += '<div style="background:var(--green-bg);padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--green);margin-bottom:2px">إضافة</div><div style="font-size:15px;font-weight:bold;color:var(--green)">+'+fmt(sumIn)+'</div></div>';
+      html += '<div style="background:var(--red-bg);padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--red);margin-bottom:2px">سحب</div><div style="font-size:15px;font-weight:bold;color:var(--red)">−'+fmt(sumOut)+'</div></div>';
+      html += '<div style="background:#f1f5f9;padding:10px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">حركة</div><div style="font-size:15px;font-weight:bold">'+rows.length+'</div></div>';
       html += '</div>';
     }
 
     if (!rows.length){
-      html += '<div class="empty">لا توجد حركات مسجلة'+(ui.logQ || ui.logDate !== 'all' || ui.logF !== 'all' ? ' بهذا الفلتر' : '')+'</div>';
+      html += '<div class="empty"><span class="em-icon">📜</span>لا توجد حركات</div>';
     } else {
-      for (var go=0; go<groupOrder.length; go++){
-        var gkey = groupOrder[go]; var groupLogs = groups[gkey];
-        var groupDate = new Date(groupLogs[0].at);
+      order.forEach(function(gkey){
+        var groupLogs = groups[gkey];
+        var gd = new Date(groupLogs[0].at);
+        var gDay = gd.getDate(), gM = gd.getMonth();
+        var gMonthEng = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][gM];
+        var gMonthAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][gM];
+        var gds = new Date(gd); gds.setHours(0,0,0,0);
+        var diff = Math.round((todayStart.getTime()-gds.getTime())/DAY);
+        var label = diff===0?'اليوم':diff===1?'أمس':gDay+' '+gMonthAr+' '+gd.getFullYear();
         var dayIn = 0, dayOut = 0;
-        for (var di=0; di<groupLogs.length; di++){ if (groupLogs[di].type === 'in') dayIn += num(groupLogs[di].qty); if (groupLogs[di].type === 'out') dayOut += num(groupLogs[di].qty); }
-        var groupDayStart = new Date(groupDate); groupDayStart.setHours(0,0,0,0);
-        var dayDiff = Math.round((todayStart.getTime() - groupDayStart.getTime()) / DAY);
-        var gDay = groupDate.getDate();
-        var gMonthIndex = groupDate.getMonth();
-        var gMonthEng = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][gMonthIndex];
-        var gMonthAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][gMonthIndex];
-        var dayLabel;
-        if (dayDiff === 0) dayLabel = 'اليوم';
-        else if (dayDiff === 1) dayLabel = 'أمس';
-        else dayLabel = gDay + ' ' + gMonthAr + ' ' + groupDate.getFullYear();
-        var calIconHtml = '<div class="emoji-cal"><div class="cal-top"></div><div class="cal-day">' + gDay + '</div><div class="cal-month">' + gMonthEng + '</div></div>';
-        html += '<div class="day-header"><span style="display:flex;align-items:center;gap:8px;">' + calIconHtml + ' <span>' + dayLabel + '</span></span><span style="font-size:11px;opacity:.9">'+groupLogs.length+' حركة</span></div>';
-        if (dayIn > 0 || dayOut > 0){
+        groupLogs.forEach(function(l){ if(l.type==='in') dayIn+=num(l.qty); if(l.type==='out') dayOut+=num(l.qty); });
+
+        html += '<div class="day-header"><span style="display:flex;align-items:center;gap:8px"><div class="emoji-cal"><div class="cal-top"></div><div class="cal-day">'+gDay+'</div><div class="cal-month">'+gMonthEng+'</div></div>'+label+'</span><span style="font-size:11px;opacity:.9">'+groupLogs.length+' حركة</span></div>';
+        if(dayIn>0 || dayOut>0){
           html += '<div style="display:flex;gap:14px;font-size:11px;padding:2px 4px 8px;color:var(--text-muted)"><span>إضافة: <b style="color:var(--green)">+'+fmt(dayIn)+'</b></span><span>سحب: <b style="color:var(--red)">−'+fmt(dayOut)+'</b></span></div>';
         }
-        for (var li=0; li<groupLogs.length; li++){
-          var lgi = groupLogs[li];
+        groupLogs.forEach(function(lgi){
           var meta = { 'in': { icon: '↑', cls: 'in', label: 'إضافة' }, 'out': { icon: '↓', cls: 'out', label: 'سحب' }, 'adjust': { icon: '=', cls: 'adj', label: 'جرد' }, 'del': { icon: '×', cls: 'del', label: 'حذف' } }[lgi.type] || { icon: '?', cls: 'adj', label: '' };
-          var valTxt = '', valColor = 'var(--text-muted)';
-          if (lgi.type === 'in'){ valTxt = '+' + fmt(lgi.qty); valColor = 'var(--green)'; }
-          else if (lgi.type === 'out'){ valTxt = '−' + fmt(lgi.qty); valColor = 'var(--red)'; }
-          else if (lgi.type === 'adjust'){ valTxt = '= ' + fmt(lgi.after); valColor = 'var(--amber)'; }
-          else { valTxt = '−' + fmt(lgi.qty); valColor = 'var(--red)'; }
+          var valTxt = '', valCol = 'var(--text-muted)';
+          if(lgi.type==='in'){ valTxt='+'+fmt(lgi.qty); valCol='var(--green)'; }
+          else if(lgi.type==='out'){ valTxt='−'+fmt(lgi.qty); valCol='var(--red)'; }
+          else if(lgi.type==='adjust'){ valTxt='= '+fmt(lgi.after); valCol='var(--amber)'; }
+          else { valTxt='−'+fmt(lgi.qty); valCol='var(--red)'; }
           var t = new Date(lgi.at);
-          var timeStr = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
-          html += '<div class="log-item"><div class="ic '+meta.cls+'">'+meta.icon+'</div><div class="body"><b>'+esc(lgi.itemName)+' <span style="color:var(--text-muted);font-weight:normal">— '+meta.label+'</span></b><small>🕐 '+timeStr+' • '+fmt(lgi.before)+' ← '+fmt(lgi.after)+' '+esc(lgi.unit||'')+'</small>' + (lgi.note ? '<small style="color:var(--primary)">💬 '+esc(lgi.note)+'</small>' : '') + '</div><div style="text-align:left"><div class="val" style="color:'+valColor+'">'+valTxt+'</div>' + (lgi.type !== 'del' && findItem(lgi.itemId) ? '<button onclick="App.undo(\''+lgi.id+'\')" class="btn-gray" style="padding:3px 8px;border-radius:6px;border:0;font-size:11px;margin-top:4px;cursor:pointer;transition:all .15s var(--ease)">تراجع</button>' : '') + '</div></div>';
-        }
-      }
+          var timeStr = ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+          html += '<div class="log-item"><div class="ic '+meta.cls+'">'+meta.icon+'</div><div class="body"><b>'+esc(lgi.itemName)+' <span style="color:var(--text-muted);font-weight:normal">— '+meta.label+'</span></b><small>🕐 '+timeStr+' • '+fmt(lgi.before)+' ← '+fmt(lgi.after)+' '+esc(lgi.unit||'')+'</small>'+(lgi.note?'<small style="color:var(--primary)">💬 '+esc(lgi.note)+'</small>':'')+'</div><div style="text-align:left"><div class="val" style="color:'+valCol+'">'+valTxt+'</div>'+(lgi.type!=='del' && findItem(lgi.itemId)?'<button onclick="App.undo(\''+lgi.id+'\')" class="btn-close" style="padding:3px 8px;border-radius:6px;font-size:11px;margin-top:4px">تراجع</button>':'')+'</div></div>';
+        });
+      });
     }
     $('screen-log').innerHTML = html;
   }
 
-  /* ============ المحادثة ============ */
-  function renderChat() {
-    var html = '';
-    var syncActive = !!chatRef;
-    
-    if (!syncActive) {
-      html = '<div class="empty" style="margin-top:20px">💬 المحادثة تتطلب تفعيل المزامنة السحابية أولاً لتتمكن من التواصل مع الهاتف الآخر.<br><br><button onclick="App.tab(\'settings\')" class="btn-primary" style="padding:10px 22px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">الذهاب للإعدادات</button></div>';
-    } else if (!state.myName) {
-      html = '<div class="empty" style="margin-top:20px">👤 من فضلك اكتب اسمك أولاً في الإعدادات ليظهر للطرف الآخر في المحادثة.<br><br><button onclick="App.tab(\'settings\')" class="btn-primary" style="padding:10px 22px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">كتابة اسمي</button></div>';
-    } else {
-      var msgsHtml = '';
-      if (!state.chat.length) {
-        msgsHtml = '<div style="text-align:center;padding:30px 20px;color:var(--text-muted);font-size:13px;line-height:1.8">👋 لا توجد رسائل بعد<br><span style="font-size:11px">ابدأ المحادثة مع ' + (state.myName ? 'الطرف الآخر' : '') + '</span></div>';
-      } else {
-        for (var i = 0; i < state.chat.length; i++) {
-          var msg = state.chat[i];
-          var isMine = msg.deviceId === state.deviceId;
-          var t = new Date(msg.at);
-          var timeStr = ('0'+t.getHours()).slice(-2) + ':' + ('0'+t.getMinutes()).slice(-2);
-          var dayStr = t.getDate() + '/' + (t.getMonth()+1);
-          msgsHtml += '<div class="chat-msg ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble">';
-          if (!isMine) msgsHtml += '<div class="chat-sender">' + esc(msg.sender || 'مجهول') + '</div>';
-          msgsHtml += '<div class="chat-text">' + esc(msg.text) + '</div>';
-          msgsHtml += '<div class="chat-time">' + timeStr + ' • ' + dayStr + '</div>';
-          msgsHtml += '</div></div>';
-        }
-      }
-      
-      html = '<div class="chat-container">';
-      html += '<div class="chat-messages" id="chatMessages">' + msgsHtml + '</div>';
-      html += '<div class="chat-input-bar">';
-      html += '<input id="chatInput" placeholder="اكتب رسالة..." autocomplete="off" onkeypress="if(event.key===\'Enter\'){event.preventDefault();App.sendChat();}">';
-      html += '<button onclick="App.sendChat()">إرسال</button>';
-      html += '</div></div>';
-    }
-    
-    var box = $('screen-chat');
-    if (box) box.innerHTML = html;
-    
-    // التمرير لأسفل
-    var msgsBox = $('chatMessages');
-    if (msgsBox) {
-      setTimeout(function(){ msgsBox.scrollTop = msgsBox.scrollHeight; }, 50);
-    }
-  }
-
-  function sendChat() {
-    var inp = $('chatInput');
-    if (!inp) return;
-    var text = inp.value.trim();
-    if (!text) return;
-    if (!state.myName) { toast('اكتب اسمك أولاً في الإعدادات'); return; }
-    if (!chatRef) { toast('المزامنة غير مفعلة'); return; }
-    
-    var msg = {
-      id: 'm' + Date.now() + Math.random().toString(36).slice(2,6),
-      deviceId: state.deviceId,
-      sender: state.myName,
-      text: text,
-      at: Date.now()
-    };
-    chatRef.push(msg).then(function() {
-      inp.value = '';
-    }).catch(function(err) {
-      toast('فشل الإرسال - تحقق من الإنترنت');
-      console.error(err);
-    });
-  }
-
-  function updateChatBadge() {
-    var lastRead = Number(localStorage.getItem('last_read_chat') || 0);
-    var unread = 0;
-    for (var i = 0; i < state.chat.length; i++) {
-      if (state.chat[i].at > lastRead && state.chat[i].deviceId !== state.deviceId) unread++;
-    }
-    var btn = document.querySelector('[data-tab="chat"]');
-    if (!btn) return;
-    var badge = btn.querySelector('.chat-badge');
-    if (unread > 0 && ui.logF !== 'chat') {
-      if (!badge) {
-        badge = document.createElement('span');
-        badge.className = 'chat-badge';
-        btn.appendChild(badge);
-      }
-      badge.textContent = unread > 9 ? '9+' : unread;
-    } else if (badge) {
-      badge.remove();
-    }
-  }
-
-  function markChatRead() {
-    localStorage.setItem('last_read_chat', Date.now());
-    setTimeout(updateChatBadge, 100);
-  }
-
-  function renderStats(){
+  /* ============= PREDICTIONS ============= */
+  function computeRate(itemId, now) {
     var DAY = 86400000;
-    var now = Date.now();
-    var nowD = new Date();
+    var buckets = [
+      { start: 0, end: 7, days: 7, weight: 0.50 },
+      { start: 7, end: 14, days: 7, weight: 0.30 },
+      { start: 14, end: 30, days: 16, weight: 0.20 }
+    ];
+    var totalRate = 0, totalW = 0;
+    buckets.forEach(function(b){
+      var qty = 0;
+      state.log.forEach(function(l){
+        if(l.itemId !== itemId || l.type !== 'out') return;
+        var age = (now - l.at) / DAY;
+        if(age >= b.start && age < b.end) qty += num(l.qty);
+      });
+      totalRate += (qty / b.days) * b.weight;
+      totalW += b.weight;
+    });
+    return totalW > 0 ? totalRate / totalW : 0;
+  }
+
+  function computeTrend(itemId, now){
+    var DAY = 86400000, last7 = 0, prev7 = 0;
+    state.log.forEach(function(l){
+      if(l.itemId !== itemId || l.type !== 'out') return;
+      var age = (now - l.at) / DAY;
+      if(age < 7) last7 += num(l.qty);
+      else if(age < 14) prev7 += num(l.qty);
+    });
+    if(prev7 === 0) return { dir: last7 > 0 ? 'new' : 'stable', pct: 0 };
+    var pct = Math.round(((last7 - prev7) / prev7) * 100);
+    var dir = pct > 20 ? 'up' : pct < -20 ? 'down' : 'stable';
+    return { dir: dir, pct: pct };
+  }
+
+  /* ============= STATS ============= */
+  function renderStats(){
+    var DAY = 86400000, now = Date.now(), nowD = new Date();
     var totalValue = 0;
-    for (var i=0; i<state.items.length; i++) totalValue += num(state.items[i].qty) * num(state.items[i].price);
+    state.items.forEach(function(it){ totalValue += num(it.qty) * num(it.price); });
+
     var monthStart = new Date(nowD.getFullYear(), nowD.getMonth(), 1).getTime();
-    var lastMonthStart = new Date(nowD.getFullYear(), nowD.getMonth()-1, 1).getTime();
-    var lastMonthEnd = monthStart;
+    var lastMStart = new Date(nowD.getFullYear(), nowD.getMonth()-1, 1).getTime();
+    var lastMEnd = monthStart;
+
     var thisM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
     var lastM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
-    var cons7 = {}, cons30 = {}, lastMove = {};
-    var inCountAll = 0, outCountAll = 0;
     var totalConsumedValue = 0, stockoutCount = 0;
-    for (var j=0; j<state.log.length; j++){
-      var l = state.log[j]; var q = num(l.qty); var p = num(l.price); var val = q * p;
-      if (l.type === 'in') inCountAll++;
-      if (l.type === 'out') { outCountAll++; totalConsumedValue += val; }
-      if (l.type === 'out' && num(l.after) === 0) stockoutCount++;
-      if (l.at >= monthStart){ thisM.tx++; if (l.type === 'in'){ thisM.inQty += q; thisM.spent += val; } if (l.type === 'out') thisM.outQty += q; }
-      else if (l.at >= lastMonthStart && l.at < lastMonthEnd){ lastM.tx++; if (l.type === 'in'){ lastM.inQty += q; lastM.spent += val; } if (l.type === 'out') lastM.outQty += q; }
-      if (l.type === 'out') { if (l.at >= now - 30*DAY) cons30[l.itemId] = (cons30[l.itemId] || 0) + q; if (l.at >= now - 7*DAY) cons7[l.itemId] = (cons7[l.itemId] || 0) + q; }
-      if (l.type !== 'del'){ if (!lastMove[l.itemId] || l.at > lastMove[l.itemId]) lastMove[l.itemId] = l.at; }
-    }
+    var lastMove = {};
+
+    state.log.forEach(function(l){
+      var q = num(l.qty), p = num(l.price), v = q * p;
+      if(l.type === 'out'){ totalConsumedValue += v; if(num(l.after) === 0) stockoutCount++; }
+      if(l.at >= monthStart){ thisM.tx++; if(l.type==='in'){ thisM.inQty += q; thisM.spent += v; } if(l.type==='out') thisM.outQty += q; }
+      else if(l.at >= lastMStart && l.at < lastMEnd){ lastM.tx++; if(l.type==='in'){ lastM.inQty += q; lastM.spent += v; } if(l.type==='out') lastM.outQty += q; }
+      if(l.type !== 'del'){ if(!lastMove[l.itemId] || l.at > lastMove[l.itemId]) lastMove[l.itemId] = l.at; }
+    });
+
+    var deadStockValue = 0;
+    state.items.forEach(function(it){
+      var lastT = lastMove[it.id] || it.createdAt || 0;
+      if((now - lastT) / DAY >= 30 && num(it.qty) > 0) deadStockValue += num(it.qty) * num(it.price);
+    });
+
     var insights = [];
-    if (thisM.spent > lastM.spent && lastM.spent > 0) { var d = Math.round(((thisM.spent - lastM.spent) / lastM.spent) * 100); insights.push('📈 مشترياتك هذا الشهر زادت بنسبة <b>'+d+'%</b>.'); }
-    else if (thisM.spent < lastM.spent && lastM.spent > 0) { var d2 = Math.round(((lastM.spent - thisM.spent) / lastM.spent) * 100); insights.push('📉 أنت توفر أكثر! مشترياتك قلّت بنسبة <b>'+d2+'%</b>.'); }
-    if (thisM.spent > 0) insights.push('💸 معدل صرفك اليومي: <b>'+fmt(Math.round(thisM.spent / (nowD.getDate() || 1)))+' '+esc(state.currency)+'</b>');
-    if (stockoutCount > 0) insights.push('⚠️ لديك <b>'+stockoutCount+'</b> صنف نفد تماماً.');
+    if (lastM.spent > 0 && thisM.spent > 0){
+      var pct = Math.round(((thisM.spent - lastM.spent) / lastM.spent) * 100);
+      if(pct > 5) insights.push({ icon:'📈', text:'مشترياتك زادت <b>'+pct+'%</b> عن الشهر الماضي', color:'var(--amber)' });
+      else if(pct < -5) insights.push({ icon:'📉', text:'وفّرت <b>'+Math.abs(pct)+'%</b> مقارنة بالشهر الماضي', color:'var(--green)' });
+      else insights.push({ icon:'➖', text:'مشترياتك مستقرة مقارنة بالشهر الماضي', color:'var(--text-muted)' });
+    }
+    if (thisM.spent > 0) insights.push({ icon:'💸', text:'معدل صرفك اليومي: <b>'+fmt(Math.round(thisM.spent / nowD.getDate()))+' '+esc(state.currency)+'</b>', color:'var(--primary)' });
+    if (stockoutCount > 0) insights.push({ icon:'⚠️', text:'<b>'+stockoutCount+'</b> صنف نفد تماماً — راجع قائمة المشتريات', color:'var(--red)' });
+    if (deadStockValue > 0) insights.push({ icon:'🐢', text:'<b>'+fmt(deadStockValue)+' '+esc(state.currency)+'</b> مجمّدة في أصناف راكدة', color:'var(--amber)' });
+
     var daily = [];
     for (var d=13; d>=0; d--){
       var ds = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - d).getTime();
-      var de = ds + DAY; var inVal = 0, outVal = 0, cnt = 0;
-      for (var k=0; k<state.log.length; k++){ var lg2 = state.log[k]; if (lg2.at >= ds && lg2.at < de){ cnt++; var v2 = num(lg2.qty) * num(lg2.price); if (lg2.type === 'in') inVal += v2; if (lg2.type === 'out') outVal += v2; } }
+      var de = ds + DAY, inV = 0, outV = 0, cnt = 0;
+      state.log.forEach(function(lg){
+        if(lg.at >= ds && lg.at < de){
+          cnt++;
+          var v = num(lg.qty) * num(lg.price);
+          if(lg.type==='in') inV += v;
+          if(lg.type==='out') outV += v;
+        }
+      });
       var dd = new Date(ds);
-      daily.push({ label: dd.getDate() + '/' + (dd.getMonth()+1), inVal: inVal, outVal: outVal, cnt: cnt });
+      daily.push({ label: dd.getDate()+'/'+(dd.getMonth()+1), inV: inV, outV: outV, cnt: cnt });
     }
-    var maxDailyVal = 1;
-    for (var a=0; a<daily.length; a++){ if (daily[a].inVal > maxDailyVal) maxDailyVal = daily[a].inVal; if (daily[a].outVal > maxDailyVal) maxDailyVal = daily[a].outVal; }
+    var maxDaily = 1;
+    daily.forEach(function(d){ if(d.inV>maxDaily) maxDaily=d.inV; if(d.outV>maxDaily) maxDaily=d.outV; });
+
     var deplete = [];
-    for (var m=0; m<state.items.length; m++){
-      var itm = state.items[m]; if (num(itm.qty) <= 0) continue;
-      var rate30 = (cons30[itm.id] || 0) / 30; var rate7 = (cons7[itm.id] || 0) / 7;
-      var finalRate = rate7 > rate30 ? (rate7 * 0.7 + rate30 * 0.3) : rate30;
-      if (finalRate <= 0) continue;
-      var daysLeft = num(itm.qty) / finalRate;
-      var trend = 'ثابت', trendColor = 'var(--text-muted)';
-      if (rate7 > rate30 * 1.2) { trend = 'تزايد سريع 🔥'; trendColor = 'var(--red)'; }
-      else if (rate7 > rate30) { trend = 'تزايد 📈'; trendColor = 'var(--amber)'; }
-      else if (rate7 < rate30 && rate7 > 0) { trend = 'تراجع 📉'; trendColor = 'var(--green)'; }
-      deplete.push({ item: itm, rate: finalRate, days: daysLeft, trend: trend, trendColor: trendColor });
-    }
+    state.items.forEach(function(itm){
+      if(num(itm.qty) <= 0) return;
+      var rate = computeRate(itm.id, now);
+      if(rate <= 0) return;
+      var trend = computeTrend(itm.id, now);
+      deplete.push({ item: itm, rate: rate, days: num(itm.qty) / rate, trend: trend });
+    });
     deplete.sort(function(a,b){ return a.days - b.days; });
     deplete = deplete.slice(0, 5);
-    var slow = []; var deadStockValue = 0;
-    for (var n=0; n<state.items.length; n++){
-      var itn = state.items[n]; var lastT = lastMove[itn.id] || itn.createdAt || 0; var daysSince = (now - lastT) / DAY;
-      if (daysSince >= 30 && num(itn.qty) > 0){ slow.push({ item: itn, days: Math.floor(daysSince) }); deadStockValue += num(itn.qty) * num(itn.price); }
-    }
+
+    var slow = [];
+    state.items.forEach(function(itn){
+      var lastT = lastMove[itn.id] || itn.createdAt || 0;
+      var days = Math.floor((now - lastT) / DAY);
+      if(days >= 30 && num(itn.qty) > 0) slow.push({ item: itn, days: days });
+    });
     slow.sort(function(a,b){ return b.days - a.days; });
     slow = slow.slice(0, 5);
+
     var consumedVal = {};
-    for (var x=0; x<state.log.length; x++){ var lx = state.log[x]; if (lx.type === 'out') consumedVal[lx.itemName] = (consumedVal[lx.itemName] || 0) + (num(lx.qty) * num(lx.price)); }
-    var conKeys = Object.keys(consumedVal).sort(function(a,b){ return consumedVal[b] - consumedVal[a]; }).slice(0, 5);
+    state.log.forEach(function(lx){ if(lx.type==='out') consumedVal[lx.itemName] = (consumedVal[lx.itemName]||0) + (num(lx.qty)*num(lx.price)); });
+    var conKeys = Object.keys(consumedVal).sort(function(a,b){ return consumedVal[b]-consumedVal[a]; }).slice(0, 5);
+
     var byCat = {};
-    for (var y=0; y<state.items.length; y++){ var ity = state.items[y]; var cat = ity.category || 'عام'; byCat[cat] = (byCat[cat] || 0) + num(ity.qty) * num(ity.price); }
-    var catKeys = Object.keys(byCat).filter(function(kk){ return byCat[kk] > 0; }).sort(function(a,b){ return byCat[b] - byCat[a]; });
+    state.items.forEach(function(ity){ var cat = ity.category||'عام'; byCat[cat] = (byCat[cat]||0) + num(ity.qty)*num(ity.price); });
+    var catKeys = Object.keys(byCat).filter(function(k){ return byCat[k]>0; }).sort(function(a,b){ return byCat[b]-byCat[a]; });
+
     var lowItems = state.items.filter(function(it){ return status(it) !== 'ok'; });
-    function pct(cur, prev){ if (prev === 0) return cur > 0 ? 100 : 0; return Math.round(((cur - prev) / prev) * 100); }
-    function pctArrow(p){ if (p > 0) return '<span style="color:var(--green);font-weight:bold">▲ '+p+'%</span>'; if (p < 0) return '<span style="color:var(--red);font-weight:bold">▼ '+Math.abs(p)+'%</span>'; return '<span style="color:var(--text-muted)">— ثابت</span>'; }
+
     var html = '';
+
+    // Summary 2x2
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--primary);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🏠</span> قيمة المخزون</div><div style="font-size:18px;font-weight:bold;color:var(--primary)">'+fmt(totalValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🛒</span> مشتريات الشهر</div><div style="font-size:18px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">📉</span> قيمة الاستهلاك</div><div style="font-size:18px;font-weight:bold;color:var(--red)">'+fmt(totalConsumedValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
-    html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--amber);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🐢</span> قيمة الراكد</div><div style="font-size:18px;font-weight:bold;color:var(--amber)">'+fmt(deadStockValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
+    [
+      { icon:'🏠', label:'قيمة المخزون', value: fmt(totalValue), sub: esc(state.currency), color:'var(--primary)' },
+      { icon:'🛒', label:'مشتريات الشهر', value: fmt(thisM.spent), sub: esc(state.currency), color:'var(--green)' },
+      { icon:'📉', label:'قيمة الاستهلاك', value: fmt(totalConsumedValue), sub: esc(state.currency), color:'var(--red)' },
+      { icon:'🐢', label:'قيمة الراكد', value: fmt(deadStockValue), sub: esc(state.currency), color:'var(--amber)' }
+    ].forEach(function(s){
+      html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)">';
+      html += '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:'+s.color+';color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px">'+s.icon+'</span>'+s.label+'</div>';
+      html += '<div style="font-size:18px;font-weight:bold;color:'+s.color+'">'+s.value+' <span style="font-size:10px;color:var(--text-muted)">'+s.sub+'</span></div>';
+      html += '</div>';
+    });
     html += '</div>';
-    if (insights.length > 0) {
-      html += '<div class="panel" style="background:linear-gradient(145deg, #f0fdfa, #ffffff);border-color:#ccfbf1"><h3>💡 الرؤى الذكية</h3>';
-      for (var ins=0; ins<insights.length; ins++) html += '<div style="font-size:12px;line-height:1.8;color:#0f172a">'+insights[ins]+'</div>';
+
+    // Insights
+    if(insights.length){
+      html += '<div class="panel" style="background:linear-gradient(145deg,#f0fdfa 0%,#fff 100%);border-color:#ccfbf1"><h3>💡 رؤى ذكية</h3>';
+      insights.forEach(function(i){ html += '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border);font-size:12px;line-height:1.7"><span style="font-size:16px;flex-shrink:0">'+i.icon+'</span><span>'+i.text+'</span></div>'; });
       html += '</div>';
     }
+
+    // Donut
     if (catKeys.length > 0) {
-      var colors = ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
-      var gradientParts = []; var currentDeg = 0; var legendHtml = '';
-      for (var ck=0; ck<catKeys.length; ck++){
-        var kk = catKeys[ck]; var catVal = byCat[kk]; var pctVal = (catVal / totalValue) * 100; var deg = (pctVal / 100) * 360; var color = colors[ck % colors.length];
-        gradientParts.push(color + ' ' + currentDeg + 'deg ' + (currentDeg + deg) + 'deg'); currentDeg += deg;
-        legendHtml += '<div class="legend-item"><span><span class="legend-color" style="background:'+color+'"></span>'+esc(kk)+'</span><b>'+Math.round(pctVal)+'%</b></div>';
-      }
-      html += '<div class="panel"><h3>🍩 توزيع القيمة حسب الفئة</h3>';
-      html += '<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">';
-      html += '<div class="donut-chart" style="background:conic-gradient('+gradientParts.join(', ')+')"><div class="donut-inner"><span>الإجمالي</span><b>'+fmt(totalValue)+'</b></div></div>';
-      html += '<div style="flex:1;min-width:140px">' + legendHtml + '</div></div></div>';
+      var colors = ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b', '#14b8a6', '#ec4899'];
+      var grad = [], deg = 0, legend = '';
+      catKeys.forEach(function(k, idx){
+        var catVal = byCat[k];
+        var pctVal = (catVal/totalValue)*100;
+        var delta = (pctVal/100)*360;
+        var color = colors[idx % colors.length];
+        grad.push(color + ' ' + deg + 'deg ' + (deg+delta) + 'deg');
+        deg += delta;
+        legend += '<div class="legend-item"><span><span class="legend-color" style="background:'+color+'"></span>'+esc(k)+'</span><b>'+Math.round(pctVal)+'%</b></div>';
+      });
+      html += '<div class="panel"><h3>🍩 توزيع القيمة</h3><div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">';
+      html += '<div class="donut-chart" style="background:conic-gradient('+grad.join(', ')+')"><div class="donut-inner"><span>الإجمالي</span><b>'+fmt(totalValue)+'</b></div></div>';
+      html += '<div style="flex:1;min-width:140px">'+legend+'</div></div></div>';
     }
+
+    // Monthly comparison
     var monthName = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][nowD.getMonth()];
-    html += '<div class="panel"><h3>📅 تقرير شهر '+monthName+'</h3>';
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
-    html += '<div style="background:var(--green-bg);padding:12px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--green);margin-bottom:4px">🛒 مشتريات</div><div style="font-size:17px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+'</div></div>';
-    html += '<div style="background:var(--red-bg);padding:12px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--red);margin-bottom:4px">📉 استهلاك</div><div style="font-size:17px;font-weight:bold;color:var(--red)">'+fmt(thisM.outQty)+'</div></div>';
+    html += '<div class="panel"><h3>📅 تقرير '+monthName+'</h3>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">';
+    html += '<div style="background:var(--green-bg);padding:11px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--green)">مشتريات</div><div style="font-size:16px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+'</div></div>';
+    html += '<div style="background:var(--red-bg);padding:11px;border-radius:10px;text-align:center"><div style="font-size:11px;color:var(--red)">استهلاك</div><div style="font-size:16px;font-weight:bold;color:var(--red)">'+fmt(thisM.outQty)+'</div></div>';
     html += '</div>';
-    if (lastM.tx > 0 || thisM.tx > 0){
-      html += '<div style="background:#f8fafc;border-radius:10px;padding:10px 12px;font-size:11px;line-height:2;color:var(--text-muted)"><div style="margin-bottom:4px;font-weight:bold;color:var(--text)">مقارنة بالشهر الماضي:</div>';
-      html += '<div style="display:flex;justify-content:space-between"><span>المشتريات:</span><span>'+pctArrow(pct(thisM.spent, lastM.spent))+'</span></div>';
-      html += '<div style="display:flex;justify-content:space-between"><span>الاستهلاك:</span><span>'+pctArrow(pct(thisM.outQty, lastM.outQty))+'</span></div></div>';
+    if(lastM.tx > 0){
+      html += '<div style="background:#f8fafc;border-radius:10px;padding:10px 12px;font-size:11px;line-height:2;color:var(--text-muted)">';
+      html += '<div style="margin-bottom:4px;font-weight:bold;color:var(--text)">مقارنة بالشهر الماضي</div>';
+      var pctSp = lastM.spent>0 ? Math.round(((thisM.spent-lastM.spent)/lastM.spent)*100) : 0;
+      var pctOut = lastM.outQty>0 ? Math.round(((thisM.outQty-lastM.outQty)/lastM.outQty)*100) : 0;
+      html += '<div style="display:flex;justify-content:space-between"><span>المشتريات:</span><span>'+(pctSp>0?'<b style="color:var(--red)">▲ '+pctSp+'%</b>':pctSp<0?'<b style="color:var(--green)">▼ '+Math.abs(pctSp)+'%</b>':'—')+'</span></div>';
+      html += '<div style="display:flex;justify-content:space-between"><span>الاستهلاك:</span><span>'+(pctOut>0?'<b style="color:var(--red)">▲ '+pctOut+'%</b>':pctOut<0?'<b style="color:var(--green)">▼ '+Math.abs(pctOut)+'%</b>':'—')+'</span></div>';
+      html += '</div>';
     }
     html += '</div>';
+
+    // Financial 14 days
     html += '<div class="panel"><h3>💳 النشاط المالي (14 يوم)</h3>';
-    html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:12px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>شراء</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>استهلاك</span></div>';
+    html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:10px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>شراء</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>استهلاك</span></div>';
     var hasDaily = false;
-    for (var dd2=0; dd2<daily.length; dd2++){
-      var dy = daily[dd2]; if (dy.cnt === 0) continue; hasDaily = true;
-      var inPct = (dy.inVal / maxDailyVal) * 100; var outPct = (dy.outVal / maxDailyVal) * 100;
-      html += '<div style="display:grid;grid-template-columns:52px 1fr 80px;gap:8px;align-items:center;font-size:11px;margin-bottom:6px">';
+    daily.forEach(function(dy){
+      if(dy.cnt === 0) return;
+      hasDaily = true;
+      var inPct = (dy.inV/maxDaily)*100, outPct = (dy.outV/maxDaily)*100;
+      html += '<div style="display:grid;grid-template-columns:52px 1fr 90px;gap:8px;align-items:center;font-size:11px;margin-bottom:6px">';
       html += '<span style="color:var(--text-muted);font-weight:bold">'+dy.label+'</span>';
-      html += '<div style="display:grid;gap:2px">';
-      html += '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+inPct+'%;background:var(--green);border-radius:3px"></div></div>';
-      html += '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+outPct+'%;background:var(--red);border-radius:3px"></div></div>';
-      html += '</div><span style="text-align:left;font-size:10px"><span style="color:var(--green)">+'+fmt(dy.inVal)+'</span> / <span style="color:var(--red)">−'+fmt(dy.outVal)+'</span></span></div>';
-    }
-    if (!hasDaily) html += '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا يوجد نشاط</div>';
+      html += '<div style="display:grid;gap:2px"><div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+inPct+'%;background:var(--green);border-radius:3px"></div></div><div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+outPct+'%;background:var(--red);border-radius:3px"></div></div></div>';
+      html += '<span style="text-align:left;font-size:10px"><span style="color:var(--green)">+'+fmt(dy.inV)+'</span> / <span style="color:var(--red)">−'+fmt(dy.outV)+'</span></span></div>';
+    });
+    if(!hasDaily) html += '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا يوجد نشاط</div>';
     html += '</div>';
+
+    // Depletion forecast
     if (deplete.length){
-      html += '<div class="panel"><h3>⏳ توقع نفاذ الأصناف</h3>';
-      for (var dp=0; dp<deplete.length; dp++){
-        var dpi = deplete[dp];
+      html += '<div class="panel"><h3>⏳ توقع النفاذ (ذكي)</h3>';
+      html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">حساب دقيق بناءً على استهلاكك (وزن 50% لآخر 7 أيام)</p>';
+      deplete.forEach(function(dpi){
         var dcol = dpi.days < 3 ? 'var(--red)' : dpi.days < 7 ? 'var(--amber)' : 'var(--green)';
         var dbg = dpi.days < 3 ? 'var(--red-bg)' : dpi.days < 7 ? 'var(--amber-bg)' : 'var(--green-bg)';
         var daysTxt = dpi.days < 1 ? 'أقل من يوم' : dpi.days < 2 ? 'يوم واحد' : Math.floor(dpi.days) + ' يوم';
+        var trendTxt = '', trendCol = 'var(--text-muted)';
+        if(dpi.trend.dir === 'up'){ trendTxt = '🔥 استهلاك متزايد ' + (dpi.trend.pct>0?'+'+dpi.trend.pct+'%':''); trendCol = 'var(--red)'; }
+        else if(dpi.trend.dir === 'down'){ trendTxt = '📉 استهلاك متراجع ' + dpi.trend.pct + '%'; trendCol = 'var(--green)'; }
+        else if(dpi.trend.dir === 'new'){ trendTxt = '✨ بدأ مؤخراً'; trendCol = 'var(--blue)'; }
+        else { trendTxt = '→ استهلاك ثابت'; trendCol = 'var(--text-muted)'; }
         html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:6px;border-radius:10px;background:'+dbg+'">';
-        html += '<div style="flex:1;min-width:0"><b style="font-size:13px;display:block;margin-bottom:2px">'+esc(dpi.item.name)+'</b>';
-        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><small style="font-size:10px;color:var(--text-muted)">'+fmt(dpi.item.qty)+' '+esc(dpi.item.unit||'')+' • ~'+dpi.rate.toFixed(1)+' يومياً</small>';
-        html += '<small style="font-size:10px;font-weight:bold;color:'+dpi.trendColor+'">'+dpi.trend+'</small></div></div>';
-        html += '<div style="text-align:left;font-weight:bold;color:'+dcol+';font-size:13px;white-space:nowrap">'+daysTxt+'</div></div>';
-      }
+        html += '<div style="flex:1;min-width:0"><b style="font-size:13px;display:block;margin-bottom:3px">'+esc(dpi.item.name)+'</b>';
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px"><span style="color:var(--text-muted)">'+fmt(dpi.item.qty)+' '+esc(dpi.item.unit||'')+' • ~'+dpi.rate.toFixed(2)+'/يوم</span><span style="color:'+trendCol+';font-weight:bold">'+trendTxt+'</span></div></div>';
+        html += '<div style="text-align:left;font-weight:bold;color:'+dcol+';font-size:13px;white-space:nowrap;margin-right:8px">'+daysTxt+'</div></div>';
+      });
       html += '</div>';
     }
+
     if (slow.length){
-      html += '<div class="panel"><h3>🐢 أصناف راكدة</h3>';
-      for (var sp=0; sp<slow.length; sp++){
-        html += '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+esc(slow[sp].item.name)+'</span><b style="color:var(--text-muted);font-size:11px">'+fmt(slow[sp].item.qty)+' • '+slow[sp].days+' يوم</b></div>';
-      }
+      html += '<div class="panel"><h3>🐢 أصناف راكدة</h3><p style="font-size:11px;color:var(--text-muted);margin:0 0 10px">لم تُستخدم منذ 30+ يوم</p>';
+      slow.forEach(function(s){
+        html += '<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+esc(s.item.name)+'</span><b style="color:var(--text-muted);font-size:11px">'+fmt(s.item.qty)+' '+esc(s.item.unit||'')+' • '+s.days+' يوم</b></div>';
+      });
       html += '</div>';
     }
-    html += '<div class="panel"><h3>🔥 الأكثر استهلاكاً (بالقيمة)</h3>';
-    if (!conKeys.length){ html += '<p style="color:var(--text-muted);font-size:13px;margin:0">لا توجد عمليات سحب</p>'; }
+
+    html += '<div class="panel"><h3>🔥 الأكثر استهلاكاً (قيمة)</h3>';
+    if (!conKeys.length) html += '<p style="color:var(--text-muted);font-size:13px;margin:0">لا توجد عمليات سحب</p>';
     else {
       var maxC = consumedVal[conKeys[0]] || 1;
-      for (var cc=0; cc<conKeys.length; cc++){
-        var nm = conKeys[cc]; var pctC = (consumedVal[nm] / maxC) * 100;
+      conKeys.forEach(function(nm){
+        var pctC = (consumedVal[nm]/maxC)*100;
         html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px"><span style="flex:0 0 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(nm)+'</span><div style="flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pctC+'%;background:var(--red);border-radius:99px"></div></div><span style="min-width:50px;text-align:left;font-weight:bold">'+fmt(consumedVal[nm])+'</span></div>';
-      }
+      });
     }
     html += '</div>';
-    html += '<div class="panel"><h3>🛒 أصناف تحتاج شراء ('+lowItems.length+')</h3>';
-    if (!lowItems.length){ html += '<p style="color:var(--green);font-size:13px;margin:0">✅ كل الأصناف متوفرة</p>'; }
-    else {
-      for (var bi=0; bi<lowItems.length; bi++){
-        var bii = lowItems[bi]; var bcol = status(bii) === 'out' ? 'var(--red)' : 'var(--amber)';
-        var label = status(bii) === 'out' ? 'نافد' : 'منخفض';
-        html += '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+esc(bii.name)+' <small style="color:'+bcol+'">('+label+')</small></span><b style="color:'+bcol+'">'+fmt(bii.qty)+' '+esc(bii.unit||'')+'</b></div>';
-      }
-    }
-    html += '</div>';
+
     $('screen-stats').innerHTML = html;
   }
 
+  /* ============= CHAT ============= */
+  function renderChat(){
+    var html = '';
+    if (!chatRef) {
+      html = '<div class="empty"><span class="em-icon">💬</span>المحادثة تتطلب تفعيل المزامنة<br><br><button onclick="App.tab(\'settings\')" class="btn-primary" style="padding:10px 22px">الذهاب للإعدادات</button></div>';
+    } else if (!state.myName) {
+      html = '<div class="empty"><span class="em-icon">👤</span>اكتب اسمك أولاً في الإعدادات<br><br><button onclick="App.tab(\'settings\')" class="btn-primary" style="padding:10px 22px">كتابة اسمي</button></div>';
+    } else {
+      var msgsHtml = '';
+      if (!state.chat.length) {
+        msgsHtml = '<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px">👋 لا توجد رسائل — ابدأ المحادثة</div>';
+      } else {
+        state.chat.forEach(function(msg){
+          var isMine = msg.deviceId === state.deviceId;
+          var t = new Date(msg.at);
+          var timeStr = ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+          msgsHtml += '<div class="chat-msg '+(isMine?'mine':'theirs')+'"><div class="chat-bubble">';
+          if(!isMine) msgsHtml += '<div class="chat-sender">'+esc(msg.sender||'?')+'</div>';
+          msgsHtml += '<div class="chat-text">'+esc(msg.text)+'</div><div class="chat-time">'+timeStr+'</div></div></div>';
+        });
+      }
+      html = '<div class="chat-container"><div class="chat-messages" id="chatMessages">'+msgsHtml+'</div><div class="chat-input-bar"><input id="chatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key===\'Enter\'){event.preventDefault();App.sendChat();}"><button onclick="App.sendChat()">إرسال</button></div></div>';
+    }
+    $('screen-chat').innerHTML = html;
+    var mb = $('chatMessages'); if(mb) setTimeout(function(){ mb.scrollTop = mb.scrollHeight; }, 50);
+  }
+
+  function sendChat(){
+    var inp = $('chatInput'); if(!inp) return;
+    var text = inp.value.trim();
+    if(!text || !chatRef) return;
+    if(!state.myName){ toast('اكتب اسمك أولاً'); return; }
+    chatRef.push({ id: 'm'+Date.now(), deviceId: state.deviceId, sender: state.myName, text: text, at: Date.now() })
+      .then(function(){ inp.value = ''; })
+      .catch(function(){ toast('فشل الإرسال'); });
+  }
+
+  function updateChatBadge(){
+    var lastRead = Number(localStorage.getItem('last_read_chat')||0);
+    var unread = state.chat.filter(function(m){ return m.at > lastRead && m.deviceId !== state.deviceId; }).length;
+    var btn = document.querySelector('[data-tab="chat"]');
+    if(!btn) return;
+    var badge = btn.querySelector('.chat-badge');
+    if(unread > 0 && ui.currentTab !== 'chat'){
+      if(!badge){ badge = document.createElement('span'); badge.className='chat-badge'; btn.appendChild(badge); }
+      badge.textContent = unread > 9 ? '9+' : unread;
+    } else if(badge){ badge.remove(); }
+  }
+
+  function markChatRead(){ localStorage.setItem('last_read_chat', Date.now()); setTimeout(updateChatBadge, 100); }
+
+  /* ============= SETTINGS ============= */
   function renderSettings(){
     var syncCode = localStorage.getItem('sync_code');
-    var syncHtml = '';
-    if(syncCode){
-      syncHtml = '<div class="alert" style="background:var(--green-bg);color:var(--green)">✅ المزامنة مفعلة (كود: <b>'+esc(syncCode)+'</b>)<br>البيانات والمحادثة يعملان تلقائياً.</div>' +
-                 '<button onclick="App.disconnectSync()" style="width:100%;padding:10px;border-radius:8px;border:0;background:var(--red-bg);color:var(--red);cursor:pointer;margin-top:5px;font-family:inherit;font-weight:bold">إلغاء المزامنة</button>';
-    } else {
-      syncHtml = '<p style="font-size:13px;color:#475569;margin:0 0 10px;line-height:1.7">لربط هاتفين معاً ومزامنة البيانات والمحادثة، اضغط الزر وأدخل نفس الكود في الهاتفين.</p>' +
-                 '<button onclick="App.connectSync()" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">🔗 ربط هاتف آخر</button>';
-    }
     var html = '';
-    
-    // الملف الشخصي
+
     html += '<div class="panel"><h3>👤 ملفك الشخصي</h3>';
-    html += '<label class="fld">اسمك (يظهر في المحادثة)<input value="'+esc(state.myName)+'" onchange="App.setMyName(this.value)" placeholder="مثال: أحمد" maxlength="30"></label>';
-    if (state.myName) {
-      html += '<div style="background:var(--green-bg);color:var(--green);padding:8px 12px;border-radius:8px;font-size:12px">✅ اسمك الحالي: <b>'+esc(state.myName)+'</b></div>';
+    html += '<label class="fld">اسمك (للمحادثة)<input value="'+esc(state.myName)+'" onchange="App.setMyName(this.value)" placeholder="مثال: أحمد" maxlength="30"></label>';
+    if(state.myName) html += '<div style="background:var(--green-bg);color:var(--green);padding:8px 12px;border-radius:8px;font-size:12px">✅ اسمك: <b>'+esc(state.myName)+'</b></div>';
+    else html += '<div style="background:var(--amber-bg);color:var(--amber);padding:8px 12px;border-radius:8px;font-size:12px">⚠️ لم تكتب اسمك بعد</div>';
+    html += '</div>';
+
+    html += '<div class="panel"><h3>🔄 المزامنة</h3>';
+    if(syncCode){
+      html += '<div class="alert" style="background:var(--green-bg);color:var(--green);padding:12px;border-radius:10px;font-size:13px;line-height:1.7;margin-bottom:10px">✅ المزامنة مفعلة<br><b>كود:</b> '+esc(syncCode)+'</div>';
+      html += '<button onclick="App.disconnectSync()" style="width:100%;padding:11px;border-radius:8px;border:0;background:var(--red-bg);color:var(--red);cursor:pointer;font-family:inherit;font-weight:bold">إلغاء المزامنة</button>';
     } else {
-      html += '<div style="background:var(--amber-bg);color:var(--amber);padding:8px 12px;border-radius:8px;font-size:12px">⚠️ لم تكتب اسمك بعد — لن تتمكن من إرسال رسائل للمحادثة.</div>';
+      html += '<p style="font-size:13px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">لربط هاتفين — أدخل نفس الكود في الهاتفين</p>';
+      html += '<button onclick="App.connectSync()" class="btn-primary" style="width:100%">🔗 ربط هاتف آخر</button>';
     }
     html += '</div>';
-    
-    // المزامنة
-    html += '<div class="panel"><h3>🔄 المزامنة بين الأجهزة</h3>' + syncHtml + '</div>';
-    
-    // الإعدادات
-    html += '<div class="panel"><h3>⚙️ إعدادات التطبيق</h3><label class="fld">العملة<input value="'+esc(state.currency)+'" onchange="App.setCurrency(this.value)"></label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button onclick="App.exportData()" class="btn-primary" style="padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">تصدير نسخة</button><button onclick="document.getElementById(\'impFile\').click()" class="btn-close" style="padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">استيراد</button><button onclick="App.clearLog()" class="btn-close" style="padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">تفريغ السجل</button><button onclick="App.clearChat()" class="btn-close" style="padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">تفريغ المحادثة</button><button onclick="App.clearAll()" style="padding:10px 14px;border-radius:8px;border:0;background:var(--red-bg);color:var(--red);cursor:pointer;font-family:inherit">حذف الكل</button></div><input type="file" id="impFile" accept=".json,application/json" onchange="App.importFile(this)" style="display:none"></div>';
-    
-    html += '<div class="panel"><h3>🔄 تحديثات التطبيق</h3><button id="updateBtn" onclick="App.checkForUpdates()" class="btn-primary" style="width:100%;padding:12px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">البحث عن تحديثات</button></div>';
-    
-    html += '<div class="panel"><h3>معلومات التطبيق</h3><p style="font-size:13px;color:#475569;margin:0 0 6px">مخزون المنزل — <b style="color:var(--primary)">v'+APP_VERSION+'</b></p><p style="font-size:11px;color:#94a3b8;margin-top:10px;line-height:1.7">يعمل محلياً بالكامل + مزامنة اختيارية عبر Firebase.</p></div>';
-    
+
+    html += '<div class="panel"><h3>⚙️ إعدادات</h3><label class="fld">العملة<input value="'+esc(state.currency)+'" onchange="App.setCurrency(this.value)"></label>';
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">';
+    html += '<button onclick="App.exportData()" class="btn-primary" style="padding:10px 14px;font-size:13px">تصدير</button>';
+    html += '<button onclick="document.getElementById(\'impFile\').click()" class="btn-close" style="padding:10px 14px;font-size:13px">استيراد</button>';
+    html += '<button onclick="App.clearLog()" class="btn-close" style="padding:10px 14px;font-size:13px">تفريغ السجل</button>';
+    html += '<button onclick="App.clearChat()" class="btn-close" style="padding:10px 14px;font-size:13px">تفريغ المحادثة</button>';
+    html += '<button onclick="App.clearAll()" style="padding:10px 14px;font-size:13px;border-radius:8px;border:0;background:var(--red-bg);color:var(--red);cursor:pointer;font-family:inherit">حذف الكل</button>';
+    html += '</div><input type="file" id="impFile" accept=".json" onchange="App.importFile(this)" style="display:none"></div>';
+
+    html += '<div class="panel"><h3>🔄 التحديثات</h3><button id="updateBtn" onclick="App.checkForUpdates()" class="btn-primary" style="width:100%">البحث عن تحديثات</button></div>';
+
+    html += '<div class="panel"><h3>ℹ️ معلومات</h3><p style="font-size:13px;margin:0 0 6px">مخزون المنزل v'+APP_VERSION+'</p><p style="font-size:11px;color:var(--text-muted);line-height:1.7;margin:0">يعمل محلياً + مزامنة اختيارية</p></div>';
+
     $('screen-settings').innerHTML = html;
   }
 
-  function clearChat() {
-    if (!confirm('حذف كل رسائل المحادثة للجميع؟')) return;
-    if (!chatRef) { toast('لا يمكن الحذف'); return; }
-    chatRef.remove().then(function(){ 
-      state.chat = [];
-      localStorage.removeItem('chat_cache');
-      renderChat();
-      toast('تم تفريغ المحادثة');
-    });
+  /* ============= ACTIONS ============= */
+  function onFab(){
+    if(ui.currentTab === 'shopping') newShoppingItem();
+    else if(ui.currentTab === 'stock' || ui.currentTab === 'audit') newItem();
   }
-
-  function checkForUpdates() {
-    if (!('serviceWorker' in navigator)) { toast('متصفحك لا يدعم هذه الميزة'); return; }
-    var btn = $('updateBtn'); if (btn) { btn.textContent = 'جاري البحث... ⏳'; btn.disabled = true; }
-    navigator.serviceWorker.getRegistration().then(function(reg) {
-      if (!reg) { toast('لم يتم العثور على التطبيق.'); if (btn) { btn.textContent = 'البحث عن تحديثات'; btn.disabled = false; } return; }
-      reg.update().then(function() {
-        if (reg.waiting) { toast('تم العثور على تحديث!'); reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
-        else { setTimeout(function(){ if (btn) { btn.textContent = 'البحث عن تحديثات'; btn.disabled = false; } toast('أنت تستخدم أحدث إصدار ✅'); }, 2500); }
-      }).catch(function(err) { if (btn) { btn.textContent = 'البحث عن تحديثات'; btn.disabled = false; } toast('حدث خطأ'); });
-    });
-  }
-
-  function openModal(html){ $('modalBox').innerHTML = html; $('modalBg').className = 'modal-bg on'; }
-  function closeModal(){ $('modalBg').className = 'modal-bg'; }
 
   function newItem(){
-    var cats = DEF_CATS.slice(); for(var i=0;i<state.items.length;i++){ var c = state.items[i].category; if(c && cats.indexOf(c) === -1) cats.push(c); }
-    var catOpts = cats.map(function(c){ return '<option value="'+esc(c)+'">'; }).join('');
-    var unitOpts = UNITS.map(function(u){ return '<option value="'+esc(u)+'">'; }).join('');
-    openModal('<h2>إضافة صنف جديد</h2><form onsubmit="return App.saveItem(event)"><label class="fld">اسم الصنف *<input name="name" required autocomplete="off"></label><label class="fld">الفئة<input name="category" list="cats" autocomplete="off" placeholder="مواد غذائية"><datalist id="cats">'+catOpts+'</datalist></label><label class="fld">الوحدة<input name="unit" list="units" autocomplete="off" placeholder="كجم"><datalist id="units">'+unitOpts+'</datalist></label><label class="fld">الكمية الابتدائية<input name="qty" type="number" step="any" min="0" value="0"></label><label class="fld">حد التنبيه<input name="minQty" type="number" step="any" min="0" value="1"></label><label class="fld">سعر الوحدة ('+esc(state.currency)+')<input name="price" type="number" step="any" min="0" value="0"></label><label class="fld">ملاحظات<input name="note" autocomplete="off"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">حفظ</button></div></form>');
+    var cats = DEF_CATS.slice();
+    state.items.forEach(function(it){ if(it.category && cats.indexOf(it.category) === -1) cats.push(it.category); });
+    openModal('<h2>إضافة صنف جديد</h2><form onsubmit="return App.saveItem(event)"><label class="fld">اسم الصنف *<input name="name" required autocomplete="off"></label><label class="fld">الفئة<input name="category" list="cats" placeholder="مواد غذائية"><datalist id="cats">'+cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label><label class="fld">الوحدة<input name="unit" list="units" placeholder="كجم"><datalist id="units">'+UNITS.map(function(u){return '<option value="'+esc(u)+'">'}).join('')+'</datalist></label><label class="fld">الكمية الابتدائية<input name="qty" type="number" step="any" min="0" value="0"></label><label class="fld">حد التنبيه<input name="minQty" type="number" step="any" min="0" value="1"></label><label class="fld">سعر الوحدة ('+esc(state.currency)+')<input name="price" type="number" step="any" min="0" value="0"></label><label class="fld">ملاحظات<input name="note"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">حفظ</button></div></form>');
     setTimeout(function(){ var f = document.querySelector('#modalBox input[name="name"]'); if(f) f.focus(); }, 50);
   }
 
   function saveItem(ev){
-    ev.preventDefault(); var form = ev.target;
-    var d = { name: form.name.value.trim(), category: form.category.value.trim() || 'عام', unit: form.unit.value.trim() || 'قطعة', qty: num(form.qty.value), minQty: num(form.minQty.value), price: num(form.price.value), note: form.note.value.trim() };
-    if(!d.name){ toast('اكتب اسم الصنف'); return false; }
-    var it = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), name: d.name, category: d.category, unit: d.unit, qty: d.qty, minQty: d.minQty, price: d.price, note: d.note };
+    ev.preventDefault(); var f = ev.target;
+    var name = f.name.value.trim(); if(!name) { toast('اكتب اسم الصنف'); return false; }
+    var it = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), name: name, category: f.category.value.trim()||'عام', unit: f.unit.value.trim()||'قطعة', qty: num(f.qty.value), minQty: num(f.minQty.value), price: num(f.price.value), note: f.note.value.trim() };
     state.items.push(it);
-    if(d.qty > 0){ pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'in', qty: d.qty, before: 0, after: d.qty, note: 'رصيد افتتاحي', price: d.price }); }
+    if(it.qty > 0) pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'in', qty: it.qty, before: 0, after: it.qty, note: 'رصيد افتتاحي', price: it.price });
     save(); closeModal(); renderAll(); toast('تمت الإضافة'); return false;
   }
 
   function editItem(id){
     var it = findItem(id); if(!it) return;
-    var cats = DEF_CATS.slice(); for(var i=0;i<state.items.length;i++){ var c = state.items[i].category; if(c && cats.indexOf(c) === -1) cats.push(c); }
-    var catOpts = cats.map(function(c){ return '<option value="'+esc(c)+'">'; }).join('');
-    var unitOpts = UNITS.map(function(u){ return '<option value="'+esc(u)+'">'; }).join('');
-    openModal('<h2>تعديل الصنف</h2><form onsubmit="return App.updateItem(event,\''+id+'\')"><label class="fld">الاسم *<input name="name" required value="'+esc(it.name)+'"></label><label class="fld">الفئة<input name="category" list="catsE" value="'+esc(it.category||'')+'"><datalist id="catsE">'+catOpts+'</datalist></label><label class="fld">الوحدة<input name="unit" list="unitsE" value="'+esc(it.unit||'')+'"><datalist id="unitsE">'+unitOpts+'</datalist></label><label class="fld">الكمية<input name="qty" type="number" step="any" min="0" value="'+num(it.qty)+'"></label><label class="fld">حد التنبيه<input name="minQty" type="number" step="any" min="0" value="'+num(it.minQty)+'"></label><label class="fld">سعر الوحدة<input name="price" type="number" step="any" min="0" value="'+num(it.price)+'"></label><label class="fld">ملاحظات<input name="note" value="'+esc(it.note||'')+'"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">حفظ</button></div></form>');
+    var cats = DEF_CATS.slice(); state.items.forEach(function(x){ if(x.category && cats.indexOf(x.category)===-1) cats.push(x.category); });
+    openModal('<h2>تعديل</h2><form onsubmit="return App.updateItem(event,\''+id+'\')"><label class="fld">الاسم *<input name="name" required value="'+esc(it.name)+'"></label><label class="fld">الفئة<input name="category" list="catsE" value="'+esc(it.category||'')+'"><datalist id="catsE">'+cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist></label><label class="fld">الوحدة<input name="unit" list="unitsE" value="'+esc(it.unit||'')+'"><datalist id="unitsE">'+UNITS.map(function(u){return '<option value="'+esc(u)+'">'}).join('')+'</datalist></label><label class="fld">الكمية<input name="qty" type="number" step="any" min="0" value="'+num(it.qty)+'"></label><label class="fld">حد التنبيه<input name="minQty" type="number" step="any" min="0" value="'+num(it.minQty)+'"></label><label class="fld">سعر الوحدة<input name="price" type="number" step="any" min="0" value="'+num(it.price)+'"></label><label class="fld">ملاحظات<input name="note" value="'+esc(it.note||'')+'"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">حفظ</button></div></form>');
   }
 
   function updateItem(ev, id){
-    ev.preventDefault(); var it = findItem(id); if(!it) return false; var form = ev.target; var before = num(it.qty);
-    it.name = form.name.value.trim() || it.name; it.category = form.category.value.trim() || 'عام'; it.unit = form.unit.value.trim() || 'قطعة'; it.qty = num(form.qty.value); it.minQty = num(form.minQty.value); it.price = num(form.price.value); it.note = form.note.value.trim();
+    ev.preventDefault(); var it = findItem(id); if(!it) return false; var f = ev.target; var before = num(it.qty);
+    it.name = f.name.value.trim()||it.name; it.category = f.category.value.trim()||'عام'; it.unit = f.unit.value.trim()||'قطعة';
+    it.qty = num(f.qty.value); it.minQty = num(f.minQty.value); it.price = num(f.price.value); it.note = f.note.value.trim();
     it.updatedAt = Date.now();
-    if(Math.abs(before - it.qty) > 0.0001){ pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: it.qty, before: before, after: it.qty, note: 'تعديل يدوي', price: it.price }); }
+    if(Math.abs(before-it.qty) > 0.0001) pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: it.qty, before: before, after: it.qty, note: 'تعديل يدوي', price: it.price });
     save(); closeModal(); renderAll(); toast('تم التعديل'); return false;
   }
 
   function openOp(id, type){
     var it = findItem(id); if(!it) return; var isIn = type === 'in';
-    openModal('<h2>'+(isIn ? 'إضافة للمخزون' : 'سحب / استهلاك')+'</h2><p style="text-align:center;color:var(--text-muted);font-size:13px;margin:0 0 14px"><b style="color:var(--text);font-size:15px">'+esc(it.name)+'</b><br>المتاح: '+fmt(it.qty)+' '+esc(it.unit||'')+'</p><form onsubmit="return App.doOp(event,\''+id+'\',\''+type+'\')"><label class="fld">الكمية ('+esc(it.unit||'')+')<input name="qty" type="number" step="any" min="0" required placeholder="0"></label><label class="fld">ملاحظة<input name="note" placeholder="'+(isIn?'شراء':'استهلاك')+'"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">'+(isIn?'إضافة':'سحب')+'</button></div></form>');
+    openModal('<h2>'+(isIn?'إضافة للمخزون':'سحب')+'</h2><p style="text-align:center;color:var(--text-muted);font-size:13px;margin:0 0 14px"><b style="color:var(--text);font-size:15px">'+esc(it.name)+'</b><br>المتاح: '+fmt(it.qty)+' '+esc(it.unit||'')+'</p><form onsubmit="return App.doOp(event,\''+id+'\',\''+type+'\')"><label class="fld">الكمية ('+esc(it.unit||'')+')<input name="qty" type="number" step="any" min="0" required placeholder="0"></label><label class="fld">ملاحظة<input name="note" placeholder="'+(isIn?'شراء':'استهلاك')+'"></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">'+(isIn?'إضافة':'سحب')+'</button></div></form>');
     setTimeout(function(){ var f = document.querySelector('#modalBox input[name="qty"]'); if(f) f.focus(); }, 50);
   }
 
   function doOp(ev, id, type){
     ev.preventDefault(); var it = findItem(id); if(!it) return false; var q = num(ev.target.qty.value);
-    if(q <= 0){ toast('أدخل كمية صحيحة'); return false; }
-    if(type === 'out' && q > num(it.qty)){ if(!confirm('الكمية أكبر من المتاح. المتابعة؟')) return false; }
-    var before = num(it.qty), after; if(type === 'in') after = before + q; else after = before - q; after = Math.round(after * 1000) / 1000; it.qty = after;
-    it.updatedAt = Date.now();
+    if(q <= 0){ toast('كمية غير صحيحة'); return false; }
+    if(type==='out' && q > num(it.qty)){ if(!confirm('أكبر من المتاح. المتابعة؟')) return false; }
+    var before = num(it.qty), after = type==='in' ? before+q : before-q;
+    after = Math.round(after*1000)/1000; it.qty = after; it.updatedAt = Date.now();
     pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: type, qty: q, before: before, after: after, note: ev.target.note.value.trim(), price: it.price });
-    save(); closeModal(); renderAll(); toast((type === 'in' ? 'تمت الإضافة' : 'تم السحب') + ' — الرصيد: ' + fmt(after)); return false;
+    save(); closeModal(); renderAll(); toast((type==='in'?'تمت الإضافة':'تم السحب')+' — الرصيد: '+fmt(after)); return false;
   }
 
   function openMenu(id){
     var it = findItem(id); if(!it) return;
-    openModal('<h2>'+esc(it.name)+'</h2><div style="display:grid;gap:8px"><button onclick="App.editItem(\''+id+'\')" class="btn-close" style="padding:12px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">تعديل البيانات</button><button onclick="App.quickAudit(\''+id+'\')" class="btn-close" style="padding:12px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">جرد سريع</button><button onclick="App.deleteItem(\''+id+'\')" style="padding:12px;border-radius:8px;border:0;cursor:pointer;background:var(--red-bg);color:var(--red);font-family:inherit">حذف الصنف</button><button onclick="App.closeModal()" class="btn-close" style="padding:12px;border-radius:8px;border:0;cursor:pointer;font-family:inherit">إلغاء</button></div>');
+    openModal('<h2>'+esc(it.name)+'</h2><div style="display:grid;gap:8px"><button onclick="App.editItem(\''+id+'\')" class="btn-close" style="padding:12px">تعديل</button><button onclick="App.quickAudit(\''+id+'\')" class="btn-close" style="padding:12px">جرد سريع</button><button onclick="App.deleteItem(\''+id+'\')" style="padding:12px;background:var(--red-bg);color:var(--red);border:0;border-radius:8px;cursor:pointer;font-family:inherit">حذف</button><button onclick="App.closeModal()" class="btn-close" style="padding:12px">إلغاء</button></div>');
   }
 
   function quickAudit(id){
     var it = findItem(id); if(!it) return;
-    openModal('<h2>جرد: '+esc(it.name)+'</h2><p style="text-align:center;color:var(--text-muted);font-size:13px;margin:0 0 14px">بالنظام: <b style="color:var(--text)">'+fmt(it.qty)+'</b> '+esc(it.unit||'')+'</p><form onsubmit="return App.doQuickAudit(event,\''+id+'\')"><label class="fld">الكمية الفعلية<input name="qty" type="number" step="any" min="0" value="'+num(it.qty)+'" required></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">تطبيق</button></div></form>');
+    openModal('<h2>جرد '+esc(it.name)+'</h2><p style="text-align:center;color:var(--text-muted);font-size:13px;margin:0 0 14px">بالنظام: <b style="color:var(--text)">'+fmt(it.qty)+'</b> '+esc(it.unit||'')+'</p><form onsubmit="return App.doQuickAudit(event,\''+id+'\')"><label class="fld">الكمية الفعلية<input name="qty" type="number" step="any" min="0" value="'+num(it.qty)+'" required></label><div class="actions"><button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button><button type="submit" class="btn-primary">تطبيق</button></div></form>');
   }
 
   function doQuickAudit(ev, id){
     ev.preventDefault(); var it = findItem(id); if(!it) return false; var v = num(ev.target.qty.value); var before = num(it.qty);
-    if(Math.abs(v - before) < 0.0001){ toast('لا يوجد فرق'); closeModal(); return false; }
+    if(Math.abs(v-before) < 0.0001){ toast('لا فرق'); closeModal(); return false; }
     it.qty = v; it.updatedAt = Date.now();
-    pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: v, note: 'تسوية جرد', price: it.price });
-    save(); closeModal(); renderAll(); toast('تم تسجيل الجرد'); return false;
+    pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: v, note: 'جرد سريع', price: it.price });
+    save(); closeModal(); renderAll(); toast('تم'); return false;
   }
 
   function deleteItem(id){
-    var it = findItem(id); if(!it) return; if(!confirm('حذف «'+it.name+'» نهائياً؟')) return;
-    pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'del', qty: num(it.qty), before: num(it.qty), after: 0, note: 'حذف الصنف' });
-    var newItems = []; for(var i=0;i<state.items.length;i++){ if(state.items[i].id !== id) newItems.push(state.items[i]); } state.items = newItems;
+    var it = findItem(id); if(!it) return; if(!confirm('حذف «'+it.name+'»؟')) return;
+    pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'del', qty: num(it.qty), before: num(it.qty), after: 0, note: 'حذف', price: it.price });
+    state.items = state.items.filter(function(x){ return x.id !== id; });
     delete audit[id]; save(); closeModal(); renderAll(); toast('تم الحذف');
   }
 
   function auditInput(id, val){
-    audit[id] = val; var it = findItem(id); var el = $('diff-' + id); if(!it || !el) return;
+    audit[id] = val; var it = findItem(id); var el = $('diff-'+id); if(!it || !el) return;
     if(val === '' || val === null){ el.textContent = ''; el.style.color = 'var(--text-muted)'; return; }
-    var d = num(val) - num(it.qty); el.textContent = (d > 0 ? '+' : '') + fmt(d); el.style.color = d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : 'var(--text-muted)';
+    var d = num(val) - num(it.qty);
+    el.textContent = (d>0?'+':'') + fmt(d);
+    el.style.color = d>0?'var(--green)':d<0?'var(--red)':'var(--text-muted)';
   }
-  function auditReset(){ audit = {}; renderAudit(); toast('تم التفريغ'); }
-  function auditFill(){ audit = {}; for(var i=0;i<state.items.length;i++) audit[state.items[i].id] = String(num(state.items[i].qty)); renderAudit(); toast('تم الملء'); }
+  function auditReset(){ audit = {}; renderAudit(); toast('تم'); }
+  function auditFill(){ audit = {}; state.items.forEach(function(it){ audit[it.id] = String(num(it.qty)); }); renderAudit(); toast('تم'); }
   function auditApply(){
     var count = 0;
     for(var k in audit){
       if(!Object.prototype.hasOwnProperty.call(audit, k)) continue;
-      var raw = audit[k]; if(raw === '' || raw === null || raw === undefined) continue;
+      var raw = audit[k]; if(raw===''||raw===null||raw===undefined) continue;
       var it = findItem(k); if(!it) continue;
-      var v = num(raw), before = num(it.qty); if(Math.abs(v - before) < 0.0001) continue;
-      it.qty = Math.round(v * 1000) / 1000; it.updatedAt = Date.now();
+      var v = num(raw), before = num(it.qty);
+      if(Math.abs(v-before) < 0.0001) continue;
+      it.qty = Math.round(v*1000)/1000; it.updatedAt = Date.now();
       pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: it.qty, note: 'تسوية جرد', price: it.price });
       count++;
     }
-    if(count){ save(); audit = {}; renderAll(); toast('تم تطبيق الجرد على ' + count + ' صنف'); } else { toast('لا توجد فروق'); }
+    if(count){ save(); audit = {}; renderAll(); toast('تم تطبيق الجرد على '+count+' صنف'); }
+    else toast('لا توجد فروق');
+  }
+
+  function undo(logId){
+    var entry = state.log.find(function(l){ return l.id === logId; }); if(!entry) return;
+    var it = findItem(entry.itemId); if(!it){ toast('الصنف غير موجود'); return; }
+    if(!confirm('التراجع؟')) return;
+    if(entry.type==='in') it.qty = Math.round((num(it.qty) - num(entry.qty))*1000)/1000;
+    else if(entry.type==='out') it.qty = Math.round((num(it.qty) + num(entry.qty))*1000)/1000;
+    else it.qty = num(entry.before);
+    it.updatedAt = Date.now();
+    state.log = state.log.filter(function(l){ return l.id !== logId; });
+    save(); renderAll(); toast('تم');
   }
 
   function setLogFilter(k){ ui.logF = k; renderLog(); }
   function setLogDate(k){ ui.logDate = k; renderLog(); }
-
   function setLogSearch(v){
     ui.logQ = v.toLowerCase().trim();
-    if (logSearchTimer) clearTimeout(logSearchTimer);
+    if(logSearchTimer) clearTimeout(logSearchTimer);
     logSearchTimer = setTimeout(function(){
-      var inp = $('logSearchBox');
-      var hadFocus = inp && document.activeElement === inp;
-      var cursor = inp ? inp.selectionStart : 0;
+      var inp = $('logSearchBox'); var had = inp && document.activeElement === inp; var cur = inp ? inp.selectionStart : 0;
       renderLog();
-      if (hadFocus){ var newInp = $('logSearchBox'); if (newInp){ newInp.focus(); try { newInp.setSelectionRange(cursor, cursor); } catch(e){} } }
+      if(had){ var n = $('logSearchBox'); if(n){ n.focus(); try{ n.setSelectionRange(cur,cur); }catch(e){} } }
     }, 250);
   }
-
-  function undo(logId){
-    var entry = null; for(var i=0;i<state.log.length;i++) if(state.log[i].id === logId){ entry = state.log[i]; break; } if(!entry) return;
-    var it = findItem(entry.itemId); if(!it){ toast('الصنف غير موجود'); return; } if(!confirm('التراجع عن هذه الحركة؟')) return;
-    if(entry.type === 'in') it.qty = Math.round((num(it.qty) - num(entry.qty)) * 1000) / 1000;
-    else if(entry.type === 'out') it.qty = Math.round((num(it.qty) + num(entry.qty)) * 1000) / 1000;
-    else it.qty = num(entry.before);
-    it.updatedAt = Date.now();
-    var newLog = []; for(var j=0;j<state.log.length;j++) if(state.log[j].id !== logId) newLog.push(state.log[j]); state.log = newLog;
-    save(); renderAll(); toast('تم التراجع');
-  }
-
-  function tab(name){
-    var btns = document.querySelectorAll('.tabs button');
-    for(var i=0;i<btns.length;i++){ btns[i].className = btns[i].getAttribute('data-tab') === name ? 'on' : ''; }
-    var screens = ['stock', 'audit', 'log', 'stats', 'chat', 'settings'];
-    for(var j=0;j<screens.length;j++){ $('screen-' + screens[j]).style.display = (screens[j] === name) ? 'block' : 'none'; }
-    // إخفاء زر الإضافة عند المحادثة
-    var fab = document.querySelector('.fab');
-    if (fab) fab.style.display = name === 'chat' ? 'none' : '';
-    // تحديث حالة القراءة
-    if (name === 'chat') markChatRead();
-    window.scrollTo(0, 0);
-  }
-
   function setSearch(v){
     ui.q = v.toLowerCase().trim();
-    if (stockSearchTimer) clearTimeout(stockSearchTimer);
+    if(stockSearchTimer) clearTimeout(stockSearchTimer);
     stockSearchTimer = setTimeout(function(){
-      var inp = $('searchBox');
-      var hadFocus = inp && document.activeElement === inp;
-      var cursor = inp ? inp.selectionStart : 0;
+      var inp = $('searchBox'); var had = inp && document.activeElement === inp; var cur = inp ? inp.selectionStart : 0;
       renderStock();
-      if (hadFocus){ var newInp = $('searchBox'); if (newInp){ newInp.focus(); try { newInp.setSelectionRange(cursor, cursor); } catch(e){} } }
+      if(had){ var n = $('searchBox'); if(n){ n.focus(); try{ n.setSelectionRange(cur,cur); }catch(e){} } }
     }, 200);
   }
   function setSort(v){ ui.sort = v; renderStock(); }
   function setStatus(v){ ui.status = v; renderStock(); }
   function setCat(v){ ui.cat = v; renderStock(); }
 
-  function setCurrency(v){ state.currency = v.trim() || 'ج.م'; save(); renderAll(); }
-  function exportData(){ var data = JSON.stringify({items: state.items, log: state.log, currency: state.currency}, null, 2); var blob = new Blob([data], { type: 'application/json' }); var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-' + new Date().toISOString().slice(0,10) + '.json'; a.click(); toast('تم التصدير'); }
+  function tab(name){
+  ui.currentTab = name;
+  document.querySelectorAll('.drawer-nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+  ['stock','shopping','audit','log','stats','chat','settings'].forEach(function(s){ $('screen-'+s).style.display = s === name ? 'block' : 'none'; });
+  var fab = $('fabBtn'); if(fab) fab.style.display = (name==='stock'||name==='shopping'||name==='audit') ? '' : 'none';
+  if(name === 'chat') markChatRead();
+  closeDrawer();
+  window.scrollTo(0, 0);
+}
+
+function toggleDrawer(){
+  var dr = $('drawer'), ov = $('drawerOverlay');
+  if(!dr || !ov) return;
+  if(dr.classList.contains('on')) closeDrawer();
+  else {
+    dr.classList.add('on');
+    ov.classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeDrawer(){
+  var dr = $('drawer'), ov = $('drawerOverlay');
+  if(!dr || !ov) return;
+  dr.classList.remove('on');
+  ov.classList.remove('on');
+  document.body.style.overflow = '';
+}
+  function setCurrency(v){ state.currency = v.trim()||'ج.م'; save(); renderAll(); }
+
+  function exportData(){
+    var data = JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}, null, 2);
+    var blob = new Blob([data], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+    toast('تم التصدير');
+  }
   function importFile(inp){
-    var file = inp.files[0]; if(!file) return; var r = new FileReader();
-    r.onload = function(){ try { var d = JSON.parse(r.result); if(!d || !Array.isArray(d.items)) throw new Error('bad'); if(!confirm('استبدال البيانات الحالية؟')) return; state.items = d.items; state.log = Array.isArray(d.log) ? d.log : []; state.currency = d.currency || 'ج.م'; audit = {}; save(); renderAll(); toast('تم الاستيراد'); } catch(e){ toast('ملف غير صالح'); } };
+    var file = inp.files[0]; if(!file) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var d = JSON.parse(r.result);
+        if(!d || !Array.isArray(d.items)) throw new Error('bad');
+        if(!confirm('استبدال البيانات؟')) return;
+        state.items = d.items;
+        state.log = Array.isArray(d.log) ? d.log : [];
+        state.shopping = Array.isArray(d.shopping) ? d.shopping : [];
+        state.currency = d.currency || 'ج.م';
+        audit = {}; save(); renderAll(); toast('تم');
+      } catch(e){ toast('ملف غير صالح'); }
+    };
     r.readAsText(file); inp.value = '';
   }
-  function clearLog(){ if(!confirm('تفريغ السجل بالكامل؟')) return; state.log = []; save(); renderAll(); toast('تم التفريغ'); }
-  function clearAll(){ if(!confirm('حذف كل البيانات نهائياً؟')) return; if(!confirm('تأكيد أخير؟')) return; state.items = []; state.log = []; audit = {}; save(); renderAll(); toast('تم الحذف'); }
+  function clearLog(){ if(!confirm('تفريغ السجل؟')) return; state.log = []; save(); renderAll(); toast('تم'); }
+  function clearChat(){ if(!chatRef) return; if(!confirm('حذف كل الرسائل للجميع؟')) return; chatRef.remove().then(function(){ state.chat = []; localStorage.removeItem('chat_cache'); renderChat(); toast('تم'); }); }
+  function clearAll(){ if(!confirm('حذف كل شيء نهائياً؟')) return; if(!confirm('تأكيد أخير؟')) return; state.items=[]; state.log=[]; state.shopping=[]; audit={}; save(); renderAll(); toast('تم'); }
+
+  function checkForUpdates(){
+    if(!('serviceWorker' in navigator)){ toast('غير مدعوم'); return; }
+    var btn = $('updateBtn'); if(btn){ btn.textContent = 'جاري البحث...'; btn.disabled = true; }
+    navigator.serviceWorker.getRegistration().then(function(reg){
+      if(!reg){ toast('لا يوجد SW'); if(btn){btn.textContent='البحث عن تحديثات';btn.disabled=false;} return; }
+      reg.update().then(function(){
+        if(reg.waiting){ toast('تحديث متاح!'); reg.waiting.postMessage({type:'SKIP_WAITING'}); }
+        else { setTimeout(function(){ if(btn){btn.textContent='البحث عن تحديثات';btn.disabled=false;} toast('أنت على أحدث إصدار ✅'); }, 2000); }
+      }).catch(function(){ if(btn){btn.textContent='البحث عن تحديثات';btn.disabled=false;} });
+    });
+  }
+
+  function openModal(h){ $('modalBox').innerHTML = h; $('modalBg').className = 'modal-bg on'; }
+  function closeModal(){ $('modalBg').className = 'modal-bg'; }
 
   return {
-    boot: boot, tab: tab, setSearch: setSearch, setSort: setSort, setStatus: setStatus, setCat: setCat,
+  boot: boot, tab: tab, toggleDrawer: toggleDrawer, closeDrawer: closeDrawer,
+  setSearch: setSearch, setSort: setSort, setStatus: setStatus, setCat: setCat,
     setLogFilter: setLogFilter, setLogDate: setLogDate, setLogSearch: setLogSearch,
     newItem: newItem, saveItem: saveItem, editItem: editItem, updateItem: updateItem, openOp: openOp, doOp: doOp, openMenu: openMenu,
     quickAudit: quickAudit, doQuickAudit: doQuickAudit, deleteItem: deleteItem, closeModal: closeModal,
     auditInput: auditInput, auditReset: auditReset, auditFill: auditFill, auditApply: auditApply, undo: undo,
     setCurrency: setCurrency, exportData: exportData, importFile: importFile, clearLog: clearLog, clearAll: clearAll, clearChat: clearChat,
-    checkForUpdates: checkForUpdates,
-    connectSync: connectSync, disconnectSync: disconnectSync,
-    setMyName: setMyName, sendChat: sendChat
+    checkForUpdates: checkForUpdates, connectSync: connectSync, disconnectSync: disconnectSync,
+    setMyName: setMyName, sendChat: sendChat,
+    addToShopping: addToShopping, addAllSuggestions: addAllSuggestions, newShoppingItem: newShoppingItem,
+    saveShoppingItem: saveShoppingItem, toggleShopping: toggleShopping, deleteShopping: deleteShopping, setShopFilter: setShopFilter,
+    onFab: onFab
   };
 })();
 
