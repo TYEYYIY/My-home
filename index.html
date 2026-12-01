@@ -170,7 +170,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v3';
-  var APP_VERSION = '3.5.0'; // تم رفع الإصدار للتحسينات الجديدة
+  var APP_VERSION = '3.6.0'; // تم تحديث الإصدار لحل مشكلة المزامنة
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
 
@@ -178,7 +178,6 @@ var App = (function(){
   var audit = {};
   var ui = { cat: 'all', status: 'all', q: '', sort: 'name', logF: 'all', logDate: 'all', logQ: '' };
   var dbRef = null;
-  var isSyncing = false;
   var stockSearchTimer = null;
   var logSearchTimer = null;
 
@@ -196,7 +195,8 @@ var App = (function(){
 
   function save(){
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('تعذر الحفظ'); }
-    if(dbRef && !isSyncing) {
+    // إذا كنا متصلين، نرسل البيانات المدمجة للسحابة
+    if(dbRef) {
       dbRef.set(state).catch(function(e){ console.log("Sync failed", e); });
     }
   }
@@ -214,6 +214,72 @@ var App = (function(){
     } catch(e){ console.warn('load error', e); }
   }
 
+  // ---- دوال المزامنة السحرية (دمج البيانات بدلاً من مسحها) ----
+  function syncMerge(local, remote) {
+    if (!remote) return local;
+    if (!local) return remote;
+    
+    var merged = { 
+      items: [], 
+      log: [], 
+      currency: local.currency || remote.currency || 'ج.م' 
+    };
+    
+    // 1. دمج الأصناف
+    var itemMap = {};
+    var remoteItems = Array.isArray(remote.items) ? remote.items : [];
+    var localItems = Array.isArray(local.items) ? local.items : [];
+    
+    for (var i = 0; i < remoteItems.length; i++) {
+      if (remoteItems[i] && remoteItems[i].id) itemMap[remoteItems[i].id] = remoteItems[i];
+    }
+    
+    for (var j = 0; j < localItems.length; j++) {
+      var lItem = localItems[j];
+      if (!lItem || !lItem.id) continue;
+      var rItem = itemMap[lItem.id];
+      if (rItem) {
+        // إذا كان الصنف موجود في الهاتف والسحابة، نحتفظ بالأحدث تاريخاً
+        var lTime = lItem.updatedAt || lItem.createdAt || 0;
+        var rTime = rItem.updatedAt || rItem.createdAt || 0;
+        if (lTime >= rTime) {
+          merged.items.push(lItem);
+        } else {
+          merged.items.push(rItem);
+        }
+        delete itemMap[lItem.id];
+      } else {
+        merged.items.push(lItem); // موجود في الهاتف فقط
+      }
+    }
+    
+    for (var id in itemMap) {
+      if (itemMap.hasOwnProperty(id)) merged.items.push(itemMap[id]); // موجود في السحابة فقط
+    }
+    
+    // 2. دمج السجل (بناءً على المعرّف الفريد للحركة)
+    var logMap = {};
+    var remoteLog = Array.isArray(remote.log) ? remote.log : [];
+    var localLog = Array.isArray(local.log) ? local.log : [];
+    
+    for (var k = 0; k < remoteLog.length; k++) {
+      if (remoteLog[k] && remoteLog[k].id) logMap[remoteLog[k].id] = remoteLog[k];
+    }
+    
+    for (var m = 0; m < localLog.length; m++) {
+      if (localLog[m] && localLog[m].id) logMap[localLog[m].id] = localLog[m];
+    }
+    
+    for (var logId in logMap) {
+      if (logMap.hasOwnProperty(logId)) merged.log.push(logMap[logId]);
+    }
+    
+    merged.log.sort(function(a, b) { return b.at - a.at; });
+    if (merged.log.length > 3000) merged.log.length = 3000;
+    
+    return merged;
+  }
+
   function initSync() {
     var syncCode = localStorage.getItem('sync_code');
     if(!syncCode || FIREBASE_URL.indexOf("YOUR-PROJECT-ID") !== -1) return;
@@ -221,16 +287,26 @@ var App = (function(){
       if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FIREBASE_URL });
       var db = firebase.database();
       dbRef = db.ref('inventory_sync/' + syncCode);
-      dbRef.on('value', function(snapshot) {
-        var data = snapshot.val();
-        if (data) {
-          isSyncing = true;
-          state.items = Array.isArray(data.items) ? data.items : [];
-          state.log = Array.isArray(data.log) ? data.log : [];
-          state.currency = data.currency || 'ج.م';
+      
+      dbRef.on('value', function(snap) {
+        var data = snap.val();
+        
+        // دمج بيانات السحابة مع البيانات المحلية
+        var incoming = syncMerge(state, data);
+        var currentStr = JSON.stringify(state);
+        var incomingStr = JSON.stringify(incoming);
+        
+        // إذا كان هناك بيانات جديدة من السحابة، نقوم بتحديث الشاشة
+        if (currentStr !== incomingStr) {
+          state = incoming;
           localStorage.setItem(KEY, JSON.stringify(state));
           renderAll();
-          setTimeout(function(){ isSyncing = false; }, 500);
+        }
+        
+        // إذا كانت السحابة لا تحتوي على البيانات المحلية، نقوم برفعها
+        var dataStr = JSON.stringify(data);
+        if (JSON.stringify(state) !== dataStr) {
+          dbRef.set(state);
         }
       });
     } catch(e) { console.error("Firebase init error", e); }
@@ -260,7 +336,7 @@ var App = (function(){
     initSync();
     if(!state.items.length && !state.log.length){
       var demo = [ { name:'أرز', category:'مواد غذائية', unit:'كجم', qty:5, minQty:2, price:35 }, { name:'سكر', category:'مواد غذائية', unit:'كجم', qty:1, minQty:2, price:28 }, { name:'زيت', category:'مواد غذائية', unit:'لتر', qty:3, minQty:1, price:65 }, { name:'صابون غسيل', category:'منظفات', unit:'علبة', qty:0, minQty:1, price:22 } ];
-      for(var i=0;i<demo.length;i++){ demo[i].id = uid(); demo[i].createdAt = Date.now(); demo[i].note = ''; state.items.push(demo[i]); }
+      for(var i=0;i<demo.length;i++){ demo[i].id = uid(); demo[i].createdAt = Date.now(); demo[i].updatedAt = Date.now(); demo[i].note = ''; state.items.push(demo[i]); }
       save();
     }
     renderAll();
@@ -432,13 +508,11 @@ var App = (function(){
     $('screen-log').innerHTML = html;
   }
 
-  /* ============ التقارير التحليلية المتقدمة ============ */
   function renderStats(){
     var DAY = 86400000;
     var now = Date.now();
     var nowD = new Date();
 
-    // 1. الحسابات الأساسية
     var totalValue = 0;
     for (var i=0; i<state.items.length; i++){
       totalValue += num(state.items[i].qty) * num(state.items[i].price);
@@ -447,20 +521,15 @@ var App = (function(){
     var monthStart = new Date(nowD.getFullYear(), nowD.getMonth(), 1).getTime();
     var lastMonthStart = new Date(nowD.getFullYear(), nowD.getMonth()-1, 1).getTime();
     var lastMonthEnd = monthStart;
-    
+
     var thisM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
     var lastM = { inQty: 0, outQty: 0, spent: 0, tx: 0 };
-    
-    var cons7 = {}; // استهلاك آخر 7 أيام (لحساب التوقع الذكي)
-    var cons30 = {}; // استهلاك آخر 30 يوم
-    var lastMove = {};
-    
+    var cons7 = {}, cons30 = {}, lastMove = {};
     var inCountAll = 0, outCountAll = 0;
-    var totalConsumedValue = 0; // قيمة كل ما تم استهلاكه
-    var stockoutCount = 0; // كم مرة نفد صنف تماماً
+    var totalConsumedValue = 0;
+    var stockoutCount = 0;
     var totalInValue = 0;
 
-    // الترتيب الزمني للسجل لجلب أول تاريخ
     var firstLogDate = now;
     if (state.log.length > 0) {
       firstLogDate = state.log[state.log.length - 1].at;
@@ -497,7 +566,6 @@ var App = (function(){
       }
     }
 
-    // 2. الرؤى الذكية (Smart Insights)
     var insights = [];
     if (thisM.spent > lastM.spent && lastM.spent > 0) {
       var diffPct = Math.round(((thisM.spent - lastM.spent) / lastM.spent) * 100);
@@ -512,7 +580,6 @@ var App = (function(){
     
     if (stockoutCount > 0) insights.push('⚠️ لديك <b>'+stockoutCount+'</b> صنف نفد تماماً خلال هذه الفترة، راجع قائمة الشراء.');
 
-    // 3. النشاط اليومي المالي (آخر 14 يوم)
     var daily = [];
     for (var d=13; d>=0; d--){
       var ds = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() - d).getTime();
@@ -536,7 +603,6 @@ var App = (function(){
       if (daily[a].outVal > maxDailyVal) maxDailyVal = daily[a].outVal;
     }
 
-    // 4. التوقع الذكي للنفاذ (يعطي وزناً أكبر لآخر 7 أيام)
     var deplete = [];
     for (var m=0; m<state.items.length; m++){
       var itm = state.items[m];
@@ -545,7 +611,6 @@ var App = (function(){
       var rate30 = (cons30[itm.id] || 0) / 30;
       var rate7 = (cons7[itm.id] || 0) / 7;
       
-      // إذا كان الاستهلاك في آخر 7 أيام أعلى، نعطيها وزناً 70%، وإلا نعتمد على الـ 30 يوم
       var finalRate = rate7 > rate30 ? (rate7 * 0.7 + rate30 * 0.3) : rate30;
       
       if (finalRate <= 0) continue;
@@ -562,7 +627,6 @@ var App = (function(){
     deplete.sort(function(a,b){ return a.days - b.days; });
     deplete = deplete.slice(0, 5);
 
-    // 5. الأصناف الراكدة
     var slow = [];
     var deadStockValue = 0;
     for (var n=0; n<state.items.length; n++){
@@ -577,7 +641,6 @@ var App = (function(){
     slow.sort(function(a,b){ return b.days - a.days; });
     slow = slow.slice(0, 5);
 
-    // 6. الأكثر استهلاكاً (بالقيمة)
     var consumedVal = {};
     for (var x=0; x<state.log.length; x++){
       var lx = state.log[x];
@@ -585,7 +648,6 @@ var App = (function(){
     }
     var conKeys = Object.keys(consumedVal).sort(function(a,b){ return consumedVal[b] - consumedVal[a]; }).slice(0, 5);
 
-    // 7. توزيع الفئات
     var byCat = {};
     for (var y=0; y<state.items.length; y++){
       var ity = state.items[y];
@@ -608,7 +670,6 @@ var App = (function(){
 
     var html = '';
 
-    // --- القسم الأول: الملخص المالي ---
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
     html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--primary);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🏠</span> قيمة المخزون الحالي</div><div style="font-size:18px;font-weight:bold;color:var(--primary)">'+fmt(totalValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
     html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--green);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🛒</span> المشتريات (هذا الشهر)</div><div style="font-size:18px;font-weight:bold;color:var(--green)">'+fmt(thisM.spent)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
@@ -616,7 +677,6 @@ var App = (function(){
     html += '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:var(--shadow-sm)"><div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-bottom:6px"><span style="background:var(--amber);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px">🐢</span> قيمة الراكد</div><div style="font-size:18px;font-weight:bold;color:var(--amber)">'+fmt(deadStockValue)+' <span style="font-size:11px;color:var(--text-muted)">'+esc(state.currency)+'</span></div></div>';
     html += '</div>';
 
-    // --- القسم الثاني: الرؤى الذكية ---
     if (insights.length > 0) {
       html += '<div class="panel" style="background:linear-gradient(145deg, #f0fdfa, #ffffff);border-color:#ccfbf1"><h3>💡 الرؤى الذكية</h3>';
       html += '<div style="display:flex;flex-direction:column;gap:8px">';
@@ -626,7 +686,6 @@ var App = (function(){
       html += '</div></div>';
     }
 
-    // --- القسم الثالث: الرسم الدائري ---
     if (catKeys.length > 0) {
       var colors = ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b'];
       var gradientParts = [];
@@ -657,7 +716,6 @@ var App = (function(){
       html += '</div></div>';
     }
 
-    // --- القسم الرابع: تقرير الشهر ---
     var monthName = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][nowD.getMonth()];
     html += '<div class="panel"><h3>📅 تقرير شهر '+monthName+'</h3>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
@@ -673,7 +731,6 @@ var App = (function(){
     }
     html += '</div>';
 
-    // --- القسم الخامس: النشاط المالي اليومي (14 يوم) ---
     html += '<div class="panel"><h3>💳 النشاط المالي (آخر 14 يوم)</h3>';
     html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:12px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>شراء</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>استهلاك</span></div>';
     html += '<div style="display:grid;gap:7px">';
@@ -696,7 +753,6 @@ var App = (function(){
     if (!hasDaily) html += '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا يوجد نشاط خلال 14 يوم الماضية</div>';
     html += '</div></div>';
 
-    // --- القسم السادس: التوقع الذكي للنفاذ ---
     if (deplete.length){
       html += '<div class="panel"><h3>⏳ توقع نفاذ الأصناف (ذكي)</h3>';
       html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">يعتمد على معدل استهلاكك، مع إعطاء أولوية لآخر 7 أيام لمعرفة تغير عاداتك.</p>';
@@ -715,7 +771,6 @@ var App = (function(){
       html += '</div>';
     }
 
-    // --- القسم السابع: الركود ---
     if (slow.length){
       html += '<div class="panel"><h3>🐢 أصناف راكدة (لم تُستخدم 30+ يوم)</h3>';
       for (var sp=0; sp<slow.length; sp++){
@@ -725,7 +780,6 @@ var App = (function(){
       html += '</div>';
     }
 
-    // --- القسم الثامن: الأكثر استهلاكاً (بالقيمة) ---
     html += '<div class="panel"><h3>🔥 الأكثر استهلاكاً (بالقيمة)</h3>';
     if (!conKeys.length){
       html += '<p style="color:var(--text-muted);font-size:13px;margin:0">لا توجد عمليات سحب بعد</p>';
@@ -739,7 +793,6 @@ var App = (function(){
     }
     html += '</div>';
 
-    // --- القسم التاسع: نواقص الشراء ---
     html += '<div class="panel"><h3>🛒 أصناف تحتاج شراء ('+lowItems.length+')</h3>';
     if (!lowItems.length){
       html += '<p style="color:var(--green);font-size:13px;margin:0">✅ كل الأصناف متوفرة</p>';
@@ -760,7 +813,7 @@ var App = (function(){
     var syncCode = localStorage.getItem('sync_code');
     var syncHtml = '';
     if(syncCode){
-      syncHtml = '<div class="alert" style="background:var(--green-bg);color:var(--green)">✅ المزامنة السحابية مفعلة (كود: <b>'+esc(syncCode)+'</b>).<br>أي تعديل هنا سيظهر على الهاتف الآخر فوراً.</div>' +
+      syncHtml = '<div class="alert" style="background:var(--green-bg);color:var(--green)">✅ المزامنة السحابية مفعلة (كود: <b>'+esc(syncCode)+'</b>).<br>البيانات تتزامن تلقائياً عند اتصال الإنترنت بدون فقدان أي شيء.</div>' +
                  '<button onclick="App.disconnectSync()" style="width:100%;padding:10px;border-radius:8px;border:0;background:var(--red-bg);color:var(--red);cursor:pointer;margin-top:5px;font-family:inherit;font-weight:bold;transition:all .15s var(--ease)">إلغاء المزامنة</button>';
     } else {
       syncHtml = '<p style="font-size:13px;color:#475569;margin:0 0 10px;line-height:1.7">لربط هاتفين معاً ومزامنة البيانات فوراً، اضغط الزر أدناه وأدخل نفس الكود في الهاتفين.</p>' +
@@ -806,7 +859,7 @@ var App = (function(){
 
   function saveItem(ev){
     ev.preventDefault(); var form = ev.target; var d = { name: form.name.value.trim(), category: form.category.value.trim() || 'عام', unit: form.unit.value.trim() || 'قطعة', qty: num(form.qty.value), minQty: num(form.minQty.value), price: num(form.price.value), note: form.note.value.trim() }; if(!d.name){ toast('اكتب اسم الصنف'); return false; }
-    var it = { id: uid(), createdAt: Date.now(), name: d.name, category: d.category, unit: d.unit, qty: d.qty, minQty: d.minQty, price: d.price, note: d.note }; state.items.push(it);
+    var it = { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), name: d.name, category: d.category, unit: d.unit, qty: d.qty, minQty: d.minQty, price: d.price, note: d.note }; state.items.push(it);
     if(d.qty > 0){ pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'in', qty: d.qty, before: 0, after: d.qty, note: 'رصيد افتتاحي', price: d.price }); }
     save(); closeModal(); renderAll(); toast('تمت الإضافة'); return false;
   }
@@ -819,6 +872,7 @@ var App = (function(){
   function updateItem(ev, id){
     ev.preventDefault(); var it = findItem(id); if(!it) return false; var form = ev.target; var before = num(it.qty);
     it.name = form.name.value.trim() || it.name; it.category = form.category.value.trim() || 'عام'; it.unit = form.unit.value.trim() || 'قطعة'; it.qty = num(form.qty.value); it.minQty = num(form.minQty.value); it.price = num(form.price.value); it.note = form.note.value.trim();
+    it.updatedAt = Date.now();
     if(Math.abs(before - it.qty) > 0.0001){ pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: it.qty, before: before, after: it.qty, note: 'تعديل يدوي', price: it.price }); }
     save(); closeModal(); renderAll(); toast('تم التعديل'); return false;
   }
@@ -834,6 +888,7 @@ var App = (function(){
     if(q <= 0){ toast('أدخل كمية صحيحة'); return false; }
     if(type === 'out' && q > num(it.qty)){ if(!confirm('الكمية أكبر من المتاح. المتابعة؟')) return false; }
     var before = num(it.qty), after; if(type === 'in') after = before + q; else after = before - q; after = Math.round(after * 1000) / 1000; it.qty = after;
+    it.updatedAt = Date.now();
     pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: type, qty: q, before: before, after: after, note: ev.target.note.value.trim(), price: it.price });
     save(); closeModal(); renderAll(); toast((type === 'in' ? 'تمت الإضافة — ' : 'تم السحب — ') + 'الرصيد: ' + fmt(after)); return false;
   }
@@ -851,7 +906,8 @@ var App = (function(){
   function doQuickAudit(ev, id){
     ev.preventDefault(); var it = findItem(id); if(!it) return false; var v = num(ev.target.qty.value); var before = num(it.qty);
     if(Math.abs(v - before) < 0.0001){ toast('لا يوجد فرق'); closeModal(); return false; }
-    it.qty = v; pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: v, note: 'تسوية جرد', price: it.price });
+    it.qty = v; it.updatedAt = Date.now();
+    pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: v, note: 'تسوية جرد', price: it.price });
     save(); closeModal(); renderAll(); toast('تم تسجيل الجرد'); return false;
   }
 
@@ -870,7 +926,7 @@ var App = (function(){
   function auditReset(){ audit = {}; renderAudit(); toast('تم التفريغ'); }
   function auditFill(){ audit = {}; for(var i=0;i<state.items.length;i++) audit[state.items[i].id] = String(num(state.items[i].qty)); renderAudit(); toast('تم الملء'); }
   function auditApply(){
-    var count = 0; for(var k in audit){ if(!Object.prototype.hasOwnProperty.call(audit, k)) continue; var raw = audit[k]; if(raw === '' || raw === null || raw === undefined) continue; var it = findItem(k); if(!it) continue; var v = num(raw), before = num(it.qty); if(Math.abs(v - before) < 0.0001) continue; it.qty = Math.round(v * 1000) / 1000; pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: it.qty, note: 'تسوية جرد', price: it.price }); count++; }
+    var count = 0; for(var k in audit){ if(!Object.prototype.hasOwnProperty.call(audit, k)) continue; var raw = audit[k]; if(raw === '' || raw === null || raw === undefined) continue; var it = findItem(k); if(!it) continue; var v = num(raw), before = num(it.qty); if(Math.abs(v - before) < 0.0001) continue; it.qty = Math.round(v * 1000) / 1000; it.updatedAt = Date.now(); pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'adjust', qty: v, before: before, after: it.qty, note: 'تسوية جرد', price: it.price }); count++; }
     if(count){ save(); audit = {}; renderAll(); toast('تم تطبيق الجرد على ' + count + ' صنف'); } else { toast('لا توجد فروق'); }
   }
 
@@ -899,6 +955,7 @@ var App = (function(){
     var entry = null; for(var i=0;i<state.log.length;i++) if(state.log[i].id === logId){ entry = state.log[i]; break; } if(!entry) return;
     var it = findItem(entry.itemId); if(!it){ toast('الصنف غير موجود'); return; } if(!confirm('التراجع عن هذه الحركة؟')) return;
     if(entry.type === 'in') it.qty = Math.round((num(it.qty) - num(entry.qty)) * 1000) / 1000; else if(entry.type === 'out') it.qty = Math.round((num(it.qty) + num(entry.qty)) * 1000) / 1000; else it.qty = num(entry.before);
+    it.updatedAt = Date.now();
     var newLog = []; for(var j=0;j<state.log.length;j++) if(state.log[j].id !== logId) newLog.push(state.log[j]); state.log = newLog;
     save(); renderAll(); toast('تم التراجع');
   }
