@@ -28,84 +28,27 @@ button{font-family:inherit}
 .hd h1::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.15);flex-shrink:0}
 .chat-badge{display:inline-flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;font-size:10px;font-weight:bold;min-width:18px;height:18px;padding:0 5px;border-radius:99px;box-shadow:0 2px 4px rgba(239,68,68,.3)}
 
-/* ===== Drawer Menu (Side Navigation) ===== */
-.menu-btn{
-  width:42px;height:42px;border-radius:11px;border:1px solid var(--border);
-  background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;
-  font-size:20px;color:var(--text);transition:all .18s var(--ease);flex-shrink:0;
-  box-shadow:var(--shadow-sm);
-}
+/* ===== Drawer Menu ===== */
+.menu-btn{width:42px;height:42px;border-radius:11px;border:1px solid var(--border);background:var(--surface);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--text);transition:all .18s var(--ease);flex-shrink:0;box-shadow:var(--shadow-sm)}
 .menu-btn:hover{border-color:var(--border-strong);background:#f8fafc;transform:scale(1.03)}
 .menu-btn:active{transform:scale(.94)}
-
-.drawer-overlay{
-  position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:150;
-  opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
-  backdrop-filter:blur(2px);
-  -webkit-backdrop-filter:blur(2px);
-}
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:150;opacity:0;pointer-events:none;transition:opacity .25s var(--ease);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .drawer-overlay.on{opacity:1;pointer-events:auto}
-
-.drawer{
-  position:fixed;top:0;right:0;bottom:0;width:290px;max-width:85vw;
-  background:var(--surface);z-index:160;
-  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
-  box-shadow:-10px 0 40px rgba(15,23,42,.2);
-  display:flex;flex-direction:column;
-  padding:18px 14px;
-  overflow-y:auto;
-  direction:rtl;
-}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:290px;max-width:85vw;background:var(--surface);z-index:160;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:-10px 0 40px rgba(15,23,42,.2);display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto;direction:rtl}
 .drawer.on{transform:translateX(0)}
-
-.drawer-header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border);
-  flex-shrink:0;
-}
-.drawer-header h2{
-  margin:0;font-size:17px;font-weight:700;
-  display:flex;align-items:center;gap:9px;
-}
-.drawer-header h2::before{
-  content:'';width:9px;height:9px;border-radius:50%;
-  background:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.18);
-}
-.drawer-close{
-  width:32px;height:32px;border-radius:9px;border:0;background:#f1f5f9;
-  color:var(--text-muted);cursor:pointer;font-size:15px;
-  display:flex;align-items:center;justify-content:center;
-  transition:all .15s var(--ease);font-family:inherit;
-}
+.drawer-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.drawer-header h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+.drawer-header h2::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
+.drawer-close{width:32px;height:32px;border-radius:9px;border:0;background:#f1f5f9;color:var(--text-muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s var(--ease);font-family:inherit}
 .drawer-close:hover{background:#e2e8f0;color:var(--text)}
-
 .drawer-nav{display:flex;flex-direction:column;gap:4px}
-.drawer-nav button{
-  display:flex;align-items:center;gap:12px;
-  padding:12px 14px;border-radius:11px;border:0;
-  background:transparent;color:#475569;
-  font-size:14px;font-weight:600;cursor:pointer;
-  text-align:right;transition:all .18s var(--ease);
-  position:relative;font-family:inherit;
-  width:100%;
-}
+.drawer-nav button{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;border:0;background:transparent;color:#475569;font-size:14px;font-weight:600;cursor:pointer;text-align:right;transition:all .18s var(--ease);position:relative;font-family:inherit;width:100%}
 .drawer-nav button:hover{background:#f8fafc;color:var(--text)}
-.drawer-nav button.on{
-  background:var(--primary);color:#fff;
-  box-shadow:0 4px 14px rgba(13,148,136,.3);
-}
+.drawer-nav button.on{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(13,148,136,.3)}
 .drawer-nav button.on:hover{background:var(--primary-dark)}
-.drawer-nav button .icon{
-  font-size:18px;width:26px;text-align:center;flex-shrink:0;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.drawer-nav button .chat-badge{
-  margin-right:auto;
-  background:#ef4444;
-}
-.drawer-nav button.on .chat-badge{
-  background:#fff;color:var(--primary);
-}
+.drawer-nav button .icon{font-size:18px;width:26px;text-align:center;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.drawer-nav button .chat-badge{margin-right:auto;background:#ef4444}
+.drawer-nav button.on .chat-badge{background:#fff;color:var(--primary)}
 
 /* ===== Stats Strip ===== */
 .stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
@@ -128,7 +71,7 @@ button{font-family:inherit}
 .chip:hover{border-color:var(--border-strong);color:var(--text)}
 .chip.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(13,148,136,.25)}
 
-/* ===== List View (star of the show) ===== */
+/* ===== List View ===== */
 .list{display:flex;flex-direction:column;gap:8px}
 .item-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);transition:all .18s var(--ease);position:relative;overflow:hidden;flex-wrap:nowrap}
 .item-row::before{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--green)}
@@ -180,7 +123,6 @@ button{font-family:inherit}
 /* ===== Progress & Misc ===== */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);animation:panelIn .3s var(--ease)}
 .panel h3{margin:0 0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
-
 .empty{text-align:center;padding:50px 20px;color:var(--text-muted);font-size:13px;line-height:1.8}
 .empty .em-icon{font-size:40px;display:block;margin-bottom:12px;opacity:.5}
 
@@ -237,11 +179,11 @@ button{font-family:inherit}
 .legend-item:last-child{border-bottom:0}
 .legend-color{width:10px;height:10px;border-radius:3px;margin-left:6px;flex-shrink:0;display:inline-block;vertical-align:middle}
 
-.chat-container{display:flex;flex-direction:column;height:calc(100vh - 75px);min-height:400px;background:var(--surface);border-top:1px solid var(--border);overflow:hidden;margin:0 -12px;} /* ملء الشاشة وإلغاء الهوامش */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 75px);min-height:400px;background:var(--surface);border-top:1px solid var(--border);overflow:hidden;margin:0 -12px;}
 .chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
 .chat-msg{display:flex;max-width:85%;animation:msgIn .25s var(--ease)}
-.chat-msg.mine{align-self:flex-end;justify-content:flex-end} /* رسائلي على اليمين */
-.chat-msg.theirs{align-self:flex-start} /* رسائلهم على اليسار */
+.chat-msg.mine{align-self:flex-end;justify-content:flex-end}
+.chat-msg.theirs{align-self:flex-start}
 .chat-bubble{padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:0 1px 2px rgba(15,23,42,.05);min-width:80px;position:relative}
 .chat-msg.mine .chat-bubble{background:var(--primary);color:#fff;border-color:var(--primary);border-bottom-left-radius:4px}
 .chat-msg.theirs .chat-bubble{border-bottom-right-radius:4px}
@@ -252,7 +194,7 @@ button{font-family:inherit}
 .chat-time{font-size:10px;color:var(--text-muted)}
 .chat-msg.mine .chat-time{color:rgba(255,255,255,.7)}
 .chat-status{font-size:12px;color:rgba(255,255,255,.7);letter-spacing:-2px}
-.chat-status.read{color:#fff} /* علامة القراءة باللون الأبيض الساطع */
+.chat-status.read{color:#fff}
 .chat-input-bar{display:flex;gap:8px;padding:10px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
 .chat-input-bar input{flex:1;padding:11px 16px;border:1px solid var(--border-strong);border-radius:99px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text)}
 .chat-input-bar input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
@@ -331,7 +273,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v5';
-  var APP_VERSION = '5.1.0';
+  var APP_VERSION = '5.1.1'; // تم رفع الإصدار لإصلاح المزامنة والتكرار
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
   var CAT_ICONS = {
@@ -340,11 +282,13 @@ var App = (function(){
     'مشروبات': '🥤', 'بهارات': '🌶️', 'أخرى': '📦'
   };
 
-  var state = { items: [], log: [], shopping: [], currency: 'ج.م', myName: '', deviceId: '', chat: [] };
+  // تمت إضافة deletedIds لمنع إرجاع العناصر المحذوفة
+  var state = { items: [], log: [], shopping: [], deletedIds: [], currency: 'ج.م', myName: '', deviceId: '', chat: [] };
   var audit = {};
   var ui = { cat: 'all', status: 'all', q: '', sort: 'name', logF: 'all', logDate: 'all', logQ: '', shopF: 'active', currentTab: 'stock' };
   var dbRef = null, chatRef = null;
   var stockSearchTimer = null, logSearchTimer = null;
+  var isSyncing = false;
 
   function esc(s){ if(s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
@@ -361,9 +305,18 @@ var App = (function(){
   }
 
   function save(){
-    try { localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency})); } catch(e){ toast('تعذر الحفظ'); }
+    try { 
+      localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency, deletedIds: state.deletedIds})); 
+    } catch(e){ toast('تعذر الحفظ'); }
+    
     if(dbRef) {
-      dbRef.set({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}).catch(function(e){ console.log("Sync failed", e); });
+      dbRef.set({
+        items: state.items, 
+        log: state.log, 
+        shopping: state.shopping, 
+        currency: state.currency, 
+        deletedIds: state.deletedIds
+      }).catch(function(e){ console.log("Sync failed", e); });
     }
   }
 
@@ -382,6 +335,7 @@ var App = (function(){
           state.items = Array.isArray(p.items) ? p.items : [];
           state.log = Array.isArray(p.log) ? p.log : [];
           state.shopping = Array.isArray(p.shopping) ? p.shopping : [];
+          state.deletedIds = Array.isArray(p.deletedIds) ? p.deletedIds : [];
           state.currency = p.currency || 'ج.م';
         }
       }
@@ -395,12 +349,20 @@ var App = (function(){
   function syncMerge(local, remote) {
     if (!remote) return local;
     if (!local) return remote;
-    var merged = { items: [], log: [], shopping: [], currency: local.currency || remote.currency || 'ج.م' };
+    
+    // دمج العناصر المحذوفة لمنع إرجاعها
+    var mergedDeleted = (local.deletedIds || []).concat(remote.deletedIds || []);
+    mergedDeleted = mergedDeleted.filter(function(item, pos) { return mergedDeleted.indexOf(item) == pos; });
+    if (mergedDeleted.length > 1000) mergedDeleted = mergedDeleted.slice(mergedDeleted.length - 1000);
+    
+    var merged = { items: [], log: [], shopping: [], currency: local.currency || remote.currency || 'ج.م', deletedIds: mergedDeleted };
+    
     function mergeById(arr1, arr2, timeKey) {
       var map = {}, result = [];
       (arr2 || []).forEach(function(x){ if(x && x.id) map[x.id] = x; });
       (arr1 || []).forEach(function(x){
         if(!x || !x.id) return;
+        if (mergedDeleted.indexOf(x.id) !== -1) return; // تجاهل المحذوف
         var r = map[x.id];
         if(r){
           var lT = x[timeKey] || x.createdAt || 0;
@@ -411,17 +373,23 @@ var App = (function(){
           result.push(x);
         }
       });
-      for(var id in map) if(map.hasOwnProperty(id)) result.push(map[id]);
+      for(var id in map) {
+        if(map.hasOwnProperty(id) && mergedDeleted.indexOf(id) === -1) result.push(map[id]);
+      }
       return result;
     }
+    
     merged.items = mergeById(local.items || [], remote.items || [], 'updatedAt');
+    
     var logMap = {};
     (remote.log || []).forEach(function(x){ if(x && x.id) logMap[x.id] = x; });
     (local.log || []).forEach(function(x){ if(x && x.id) logMap[x.id] = x; });
     for(var id in logMap) if(logMap.hasOwnProperty(id)) merged.log.push(logMap[id]);
     merged.log.sort(function(a,b){ return b.at - a.at; });
     if(merged.log.length > 3000) merged.log.length = 3000;
+    
     merged.shopping = mergeById(local.shopping || [], remote.shopping || [], 'updatedAt');
+    
     return merged;
   }
 
@@ -433,42 +401,72 @@ var App = (function(){
       var db = firebase.database();
       dbRef = db.ref('inventory_sync/' + syncCode);
       chatRef = db.ref('chats/' + syncCode);
+      
       dbRef.on('value', function(snap) {
+        if (isSyncing) return; // منع التكرار اللانهائي
         var data = snap.val();
-        var incoming = syncMerge({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}, data);
-        var currentStr = JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency});
+        
+        if (!data) {
+          isSyncing = true;
+          dbRef.set({
+            items: state.items, log: state.log, shopping: state.shopping, 
+            currency: state.currency, deletedIds: state.deletedIds
+          }).then(function(){ isSyncing = false; }).catch(function(){ isSyncing = false; });
+          return;
+        }
+        
+        var localState = {
+          items: state.items, log: state.log, shopping: state.shopping, 
+          currency: state.currency, deletedIds: state.deletedIds
+        };
+        var incoming = syncMerge(localState, data);
+        
+        var currentStr = JSON.stringify(localState);
         var incomingStr = JSON.stringify(incoming);
+        var dataStr = JSON.stringify(data);
+        
         if (currentStr !== incomingStr) {
-          state.items = incoming.items; state.log = incoming.log; state.shopping = incoming.shopping; state.currency = incoming.currency;
-          localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}));
+          state.items = incoming.items; 
+          state.log = incoming.log; 
+          state.shopping = incoming.shopping; 
+          state.currency = incoming.currency;
+          state.deletedIds = incoming.deletedIds;
+          localStorage.setItem(KEY, JSON.stringify({
+            items: state.items, log: state.log, shopping: state.shopping, 
+            currency: state.currency, deletedIds: state.deletedIds
+          }));
           renderAll();
         }
-        var dataStr = JSON.stringify(data);
-        if (JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}) !== dataStr) {
-          dbRef.set({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency});
+        
+        if (incomingStr !== dataStr) {
+          isSyncing = true;
+          dbRef.set(incoming)
+            .then(function(){ isSyncing = false; })
+            .catch(function(){ isSyncing = false; });
         }
       });
+      
       chatRef.limitToLast(100).on('value', function(snap) {
-  var val = snap.val() || {};
-  var msgs = [];
-  var updates = {};
-  for (var key in val) { 
-    if (val.hasOwnProperty(key)) { 
-      var m = val[key]; m._key = key; msgs.push(m); 
-      // إذا وصلتني رسالة من الطرف الآخر ولم يتم تعليمها "كمستلمة"
-      if (m.deviceId !== state.deviceId && !m.deliveredAt) {
-        updates[key + '/deliveredAt'] = Date.now();
-      }
-    } 
-  }
-  if (Object.keys(updates).length > 0) chatRef.update(updates);
-  
-  msgs.sort(function(a,b){ return a.at - b.at; });
-  state.chat = msgs;
-  try { localStorage.setItem('chat_cache', JSON.stringify(msgs)); } catch(e) {}
-  if (ui.currentTab === 'chat') renderChat();
-  updateChatBadge();
-});
+        var val = snap.val() || {};
+        var msgs = [];
+        var updates = {};
+        for (var key in val) { 
+          if (val.hasOwnProperty(key)) { 
+            var m = val[key]; m._key = key; msgs.push(m); 
+            if (m.deviceId !== state.deviceId && !m.deliveredAt) {
+              updates[key + '/deliveredAt'] = Date.now();
+            }
+          } 
+        }
+        if (Object.keys(updates).length > 0) chatRef.update(updates);
+        
+        msgs.sort(function(a,b){ return a.at - b.at; });
+        state.chat = msgs;
+        try { localStorage.setItem('chat_cache', JSON.stringify(msgs)); } catch(e) {}
+        if (ui.currentTab === 'chat') renderChat();
+        updateChatBadge();
+      });
+      
       var ct = $('chatTabBtn'); if(ct) ct.style.display = '';
     } catch(e) { console.error("Firebase init error", e); }
   }
@@ -524,7 +522,7 @@ var App = (function(){
     try { updateShopBadge(); } catch(e){ console.error(e); }
   }
 
-  /* ============= STOCK (List View) ============= */
+  /* ============= STOCK ============= */
   function renderStock(){
     var totVal = 0, low = 0, out = 0;
     state.items.forEach(function(it){ totVal += num(it.qty) * num(it.price); var st = status(it); if(st==='low') low++; if(st==='out') out++; });
@@ -967,7 +965,6 @@ var App = (function(){
 
     var html = '';
 
-    // Summary 2x2
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">';
     [
       { icon:'🏠', label:'قيمة المخزون', value: fmt(totalValue), sub: esc(state.currency), color:'var(--primary)' },
@@ -982,14 +979,12 @@ var App = (function(){
     });
     html += '</div>';
 
-    // Insights
     if(insights.length){
       html += '<div class="panel" style="background:linear-gradient(145deg,#f0fdfa 0%,#fff 100%);border-color:#ccfbf1"><h3>💡 رؤى ذكية</h3>';
       insights.forEach(function(i){ html += '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border);font-size:12px;line-height:1.7"><span style="font-size:16px;flex-shrink:0">'+i.icon+'</span><span>'+i.text+'</span></div>'; });
       html += '</div>';
     }
 
-    // Donut
     if (catKeys.length > 0) {
       var colors = ['#0d9488', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b', '#14b8a6', '#ec4899'];
       var grad = [], deg = 0, legend = '';
@@ -1007,7 +1002,6 @@ var App = (function(){
       html += '<div style="flex:1;min-width:140px">'+legend+'</div></div></div>';
     }
 
-    // Monthly comparison
     var monthName = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][nowD.getMonth()];
     html += '<div class="panel"><h3>📅 تقرير '+monthName+'</h3>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">';
@@ -1025,7 +1019,6 @@ var App = (function(){
     }
     html += '</div>';
 
-    // Financial 14 days
     html += '<div class="panel"><h3>💳 النشاط المالي (14 يوم)</h3>';
     html += '<div style="display:flex;gap:14px;font-size:11px;margin-bottom:10px;color:var(--text-muted)"><span><span style="display:inline-block;width:12px;height:3px;background:var(--green);border-radius:2px;margin-left:4px;vertical-align:middle"></span>شراء</span><span><span style="display:inline-block;width:12px;height:3px;background:var(--red);border-radius:2px;margin-left:4px;vertical-align:middle"></span>استهلاك</span></div>';
     var hasDaily = false;
@@ -1041,7 +1034,6 @@ var App = (function(){
     if(!hasDaily) html += '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا يوجد نشاط</div>';
     html += '</div>';
 
-    // Depletion forecast
     if (deplete.length){
       html += '<div class="panel"><h3>⏳ توقع النفاذ (ذكي)</h3>';
       html += '<p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.7">حساب دقيق بناءً على استهلاكك (وزن 50% لآخر 7 أيام)</p>';
@@ -1097,19 +1089,19 @@ var App = (function(){
         msgsHtml = '<div style="text-align:center;padding:40px 20px;color:var(--text-muted);font-size:13px">👋 لا توجد رسائل — ابدأ المحادثة</div>';
       } else {
         state.chat.forEach(function(msg){
-  var isMine = msg.deviceId === state.deviceId;
-  var t = new Date(msg.at);
-  var timeStr = ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
-  var statusHtml = '';
-  if (isMine) {
-    if (msg.readAt) statusHtml = '<span class="chat-status read">✓✓</span>';
-    else if (msg.deliveredAt) statusHtml = '<span class="chat-status">✓✓</span>';
-    else statusHtml = '<span class="chat-status">✓</span>';
-  }
-  msgsHtml += '<div class="chat-msg '+(isMine?'mine':'theirs')+'"><div class="chat-bubble">';
-  if(!isMine) msgsHtml += '<div class="chat-sender">'+esc(msg.sender||'?')+'</div>';
-  msgsHtml += '<div class="chat-text">'+esc(msg.text)+'</div><div class="chat-footer"><span class="chat-time">'+timeStr+'</span>'+statusHtml+'</div></div></div>';
-});
+          var isMine = msg.deviceId === state.deviceId;
+          var t = new Date(msg.at);
+          var timeStr = ('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+          var statusHtml = '';
+          if (isMine) {
+            if (msg.readAt) statusHtml = '<span class="chat-status read">✓✓</span>';
+            else if (msg.deliveredAt) statusHtml = '<span class="chat-status">✓✓</span>';
+            else statusHtml = '<span class="chat-status">✓</span>';
+          }
+          msgsHtml += '<div class="chat-msg '+(isMine?'mine':'theirs')+'"><div class="chat-bubble">';
+          if(!isMine) msgsHtml += '<div class="chat-sender">'+esc(msg.sender||'?')+'</div>';
+          msgsHtml += '<div class="chat-text">'+esc(msg.text)+'</div><div class="chat-footer"><span class="chat-time">'+timeStr+'</span>'+statusHtml+'</div></div></div>';
+        });
       }
       html = '<div class="chat-container"><div class="chat-messages" id="chatMessages">'+msgsHtml+'</div><div class="chat-input-bar"><input id="chatInput" placeholder="اكتب رسالة..." onkeypress="if(event.key===\'Enter\'){event.preventDefault();App.sendChat();}"><button onclick="App.sendChat()">إرسال</button></div></div>';
     }
@@ -1122,9 +1114,15 @@ var App = (function(){
     var text = inp.value.trim();
     if(!text || !chatRef) return;
     if(!state.myName){ toast('اكتب اسمك أولاً'); return; }
-    chatRef.push({ id: 'm'+Date.now(), deviceId: state.deviceId, sender: state.myName, text: text, at: Date.now() })
-      .then(function(){ inp.value = ''; })
-      .catch(function(){ toast('فشل الإرسال'); });
+    chatRef.push({ 
+      id: 'm'+Date.now(), 
+      deviceId: state.deviceId, 
+      sender: state.myName, 
+      text: text, 
+      at: Date.now(),
+      deliveredAt: null,
+      readAt: null
+    }).then(function(){ inp.value = ''; }).catch(function(){ toast('فشل الإرسال'); });
   }
 
   function updateChatBadge(){
@@ -1253,6 +1251,11 @@ var App = (function(){
     var it = findItem(id); if(!it) return; if(!confirm('حذف «'+it.name+'»؟')) return;
     pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'del', qty: num(it.qty), before: num(it.qty), after: 0, note: 'حذف', price: it.price });
     state.items = state.items.filter(function(x){ return x.id !== id; });
+    
+    // إضافة المعرف للعناصر المحذوفة لمنع إرجاعه
+    if (!state.deletedIds) state.deletedIds = [];
+    if (state.deletedIds.indexOf(id) === -1) state.deletedIds.push(id);
+    
     delete audit[id]; save(); closeModal(); renderAll(); toast('تم الحذف');
   }
 
@@ -1318,53 +1321,53 @@ var App = (function(){
   function setCat(v){ ui.cat = v; renderStock(); }
 
   function tab(name){
-  ui.currentTab = name;
-  
-  // 1. تحديث اسم الصفحة في العنوان العلوي
-  var titles = {stock:'المخزون', shopping:'المشتريات', audit:'الجرد', log:'السجل', stats:'التقارير', chat:'المحادثة', settings:'الإعدادات'};
-  var titleEl = $('page-title');
-  if (titleEl) titleEl.textContent = titles[name] || 'مخزون المنزل';
-  
-  document.querySelectorAll('.drawer-nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
-  ['stock','shopping','audit','log','stats','chat','settings'].forEach(function(s){ $('screen-'+s).style.display = s === name ? 'block' : 'none'; });
-  var fab = $('fabBtn'); if(fab) fab.style.display = (name==='stock'||name==='shopping'||name==='audit') ? '' : 'none';
-  
-  // 2. إزالة المساحة السفلية (padding) عند فتح المحادثة لتأخذ الشاشة كاملة
-  var appEl = $('app');
-  if (appEl) {
-    appEl.style.paddingBottom = (name === 'chat') ? '0px' : '110px';
+    ui.currentTab = name;
+    
+    var titles = {stock:'المخزون', shopping:'المشتريات', audit:'الجرد', log:'السجل', stats:'التقارير', chat:'المحادثة', settings:'الإعدادات'};
+    var titleEl = $('page-title');
+    if (titleEl) titleEl.textContent = titles[name] || 'مخزون المنزل';
+    
+    document.querySelectorAll('.drawer-nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    ['stock','shopping','audit','log','stats','chat','settings'].forEach(function(s){ $('screen-'+s).style.display = s === name ? 'block' : 'none'; });
+    var fab = $('fabBtn'); if(fab) fab.style.display = (name==='stock'||name==='shopping'||name==='audit') ? '' : 'none';
+    
+    var appEl = $('app');
+    if (appEl) {
+      appEl.style.paddingBottom = (name === 'chat') ? '0px' : '110px';
+    }
+    
+    if(name === 'chat') {
+      markChatRead();
+      renderChat();
+    }
+    
+    closeDrawer();
+    window.scrollTo(0, 0);
   }
-  
-  if(name === 'chat') {
-    markChatRead();
-    renderChat();
-  }
-  
-  closeDrawer();
-  window.scrollTo(0, 0);
-}
-function toggleDrawer(){
-  var dr = $('drawer'), ov = $('drawerOverlay');
-  if(!dr || !ov) return;
-  if(dr.classList.contains('on')) closeDrawer();
-  else {
-    dr.classList.add('on');
-    ov.classList.add('on');
-    document.body.style.overflow = 'hidden';
-  }
-}
 
-function closeDrawer(){
-  var dr = $('drawer'), ov = $('drawerOverlay');
-  if(!dr || !ov) return;
-  dr.classList.remove('on');
-  ov.classList.remove('on');
-  document.body.style.overflow = '';
-}
+  function toggleDrawer(){
+    var dr = $('drawer'), ov = $('drawerOverlay');
+    if(!dr || !ov) return;
+    if(dr.classList.contains('on')) closeDrawer();
+    else {
+      dr.classList.add('on');
+      ov.classList.add('on');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeDrawer(){
+    var dr = $('drawer'), ov = $('drawerOverlay');
+    if(!dr || !ov) return;
+    dr.classList.remove('on');
+    ov.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+
   function setCurrency(v){ state.currency = v.trim()||'ج.م'; save(); renderAll(); }
 
   function exportData(){
-    var data = JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency}, null, 2);
+    var data = JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency, deletedIds: state.deletedIds}, null, 2);
     var blob = new Blob([data], {type:'application/json'});
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'inventory-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
     toast('تم التصدير');
@@ -1380,6 +1383,7 @@ function closeDrawer(){
         state.items = d.items;
         state.log = Array.isArray(d.log) ? d.log : [];
         state.shopping = Array.isArray(d.shopping) ? d.shopping : [];
+        state.deletedIds = Array.isArray(d.deletedIds) ? d.deletedIds : [];
         state.currency = d.currency || 'ج.م';
         audit = {}; save(); renderAll(); toast('تم');
       } catch(e){ toast('ملف غير صالح'); }
@@ -1388,7 +1392,14 @@ function closeDrawer(){
   }
   function clearLog(){ if(!confirm('تفريغ السجل؟')) return; state.log = []; save(); renderAll(); toast('تم'); }
   function clearChat(){ if(!chatRef) return; if(!confirm('حذف كل الرسائل للجميع؟')) return; chatRef.remove().then(function(){ state.chat = []; localStorage.removeItem('chat_cache'); renderChat(); toast('تم'); }); }
-  function clearAll(){ if(!confirm('حذف كل شيء نهائياً؟')) return; if(!confirm('تأكيد أخير؟')) return; state.items=[]; state.log=[]; state.shopping=[]; audit={}; save(); renderAll(); toast('تم'); }
+  function clearAll(){ 
+    if(!confirm('حذف كل شيء نهائياً؟')) return; 
+    if(!confirm('تأكيد أخير؟')) return; 
+    if (!state.deletedIds) state.deletedIds = [];
+    state.items.forEach(function(it) { if (state.deletedIds.indexOf(it.id) === -1) state.deletedIds.push(it.id); });
+    state.items = []; state.log = []; state.shopping = []; audit = {}; 
+    save(); renderAll(); toast('تم'); 
+  }
 
   function checkForUpdates(){
     if(!('serviceWorker' in navigator)){ toast('غير مدعوم'); return; }
@@ -1406,8 +1417,8 @@ function closeDrawer(){
   function closeModal(){ $('modalBg').className = 'modal-bg'; }
 
   return {
-  boot: boot, tab: tab, toggleDrawer: toggleDrawer, closeDrawer: closeDrawer,
-  setSearch: setSearch, setSort: setSort, setStatus: setStatus, setCat: setCat,
+    boot: boot, tab: tab, toggleDrawer: toggleDrawer, closeDrawer: closeDrawer,
+    setSearch: setSearch, setSort: setSort, setStatus: setStatus, setCat: setCat,
     setLogFilter: setLogFilter, setLogDate: setLogDate, setLogSearch: setLogSearch,
     newItem: newItem, saveItem: saveItem, editItem: editItem, updateItem: updateItem, openOp: openOp, doOp: doOp, openMenu: openMenu,
     quickAudit: quickAudit, doQuickAudit: doQuickAudit, deleteItem: deleteItem, closeModal: closeModal,
