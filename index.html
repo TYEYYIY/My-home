@@ -273,7 +273,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v5';
-  var APP_VERSION = '5.1.1'; // تم رفع الإصدار لإصلاح المزامنة والتكرار
+  var APP_VERSION = '5.2.0'; // تحديث جذري لنظام المزامنة
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
   var CAT_ICONS = {
@@ -282,13 +282,16 @@ var App = (function(){
     'مشروبات': '🥤', 'بهارات': '🌶️', 'أخرى': '📦'
   };
 
-  // تمت إضافة deletedIds لمنع إرجاع العناصر المحذوفة
   var state = { items: [], log: [], shopping: [], deletedIds: [], currency: 'ج.م', myName: '', deviceId: '', chat: [] };
   var audit = {};
   var ui = { cat: 'all', status: 'all', q: '', sort: 'name', logF: 'all', logDate: 'all', logQ: '', shopF: 'active', currentTab: 'stock' };
   var dbRef = null, chatRef = null;
   var stockSearchTimer = null, logSearchTimer = null;
+  
+  // متغيرات نظام المزامنة الآمن
   var isSyncing = false;
+  var hasPendingChanges = false;
+  var syncTimeout = null;
 
   function esc(s){ if(s === null || s === undefined) return ''; return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
@@ -304,20 +307,35 @@ var App = (function(){
     clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = 'toast'; }, 2200);
   }
 
+  // دوال الحالة للحفظ والمزامنة
+  function getLocalState() {
+    return {
+      items: state.items,
+      log: state.log,
+      shopping: state.shopping,
+      currency: state.currency,
+      deletedIds: state.deletedIds || []
+    };
+  }
+
+  function applyState(newState) {
+    state.items = newState.items || [];
+    state.log = newState.log || [];
+    state.shopping = newState.shopping || [];
+    state.deletedIds = newState.deletedIds || [];
+    if (newState.currency) state.currency = newState.currency;
+    
+    localStorage.setItem(KEY, JSON.stringify(getLocalState()));
+    renderAll();
+  }
+
   function save(){
     try { 
-      localStorage.setItem(KEY, JSON.stringify({items: state.items, log: state.log, shopping: state.shopping, currency: state.currency, deletedIds: state.deletedIds})); 
+      localStorage.setItem(KEY, JSON.stringify(getLocalState())); 
     } catch(e){ toast('تعذر الحفظ'); }
     
-    if(dbRef) {
-      dbRef.set({
-        items: state.items, 
-        log: state.log, 
-        shopping: state.shopping, 
-        currency: state.currency, 
-        deletedIds: state.deletedIds
-      }).catch(function(e){ console.log("Sync failed", e); });
-    }
+    hasPendingChanges = true;
+    scheduleSync();
   }
 
   function load(){
@@ -350,7 +368,6 @@ var App = (function(){
     if (!remote) return local;
     if (!local) return remote;
     
-    // دمج العناصر المحذوفة لمنع إرجاعها
     var mergedDeleted = (local.deletedIds || []).concat(remote.deletedIds || []);
     mergedDeleted = mergedDeleted.filter(function(item, pos) { return mergedDeleted.indexOf(item) == pos; });
     if (mergedDeleted.length > 1000) mergedDeleted = mergedDeleted.slice(mergedDeleted.length - 1000);
@@ -362,12 +379,14 @@ var App = (function(){
       (arr2 || []).forEach(function(x){ if(x && x.id) map[x.id] = x; });
       (arr1 || []).forEach(function(x){
         if(!x || !x.id) return;
-        if (mergedDeleted.indexOf(x.id) !== -1) return; // تجاهل المحذوف
+        if (mergedDeleted.indexOf(x.id) !== -1) return;
         var r = map[x.id];
         if(r){
           var lT = x[timeKey] || x.createdAt || 0;
           var rT = r[timeKey] || r.createdAt || 0;
-          result.push(lT >= rT ? x : r);
+          if (lT > rT) result.push(x);
+          else if (rT > lT) result.push(r);
+          else result.push(x); // إذا كانا متساويين نأخذ المحلي
           delete map[x.id];
         } else {
           result.push(x);
@@ -393,6 +412,42 @@ var App = (function(){
     return merged;
   }
 
+  // نظام المزامنة الآمن (Transaction)
+  function scheduleSync() {
+    if (dbRef && !isSyncing && hasPendingChanges) {
+      if (syncTimeout) clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(pushToCloud, 800);
+    }
+  }
+
+  function pushToCloud() {
+    if (!dbRef || !hasPendingChanges || isSyncing) return;
+    isSyncing = true;
+    hasPendingChanges = false;
+    var localState = getLocalState();
+
+    dbRef.transaction(function(cloudData) {
+      if (!cloudData) return localState;
+      return syncMerge(localState, cloudData);
+    }, function(error, committed, snapshot) {
+      isSyncing = false;
+      if (error) {
+        console.error("Transaction failed", error);
+        hasPendingChanges = true;
+        scheduleSync(); // إعادة المحاولة
+      } else if (committed) {
+        var data = snapshot.val();
+        if (data) {
+          var currentState = getLocalState();
+          if (JSON.stringify(currentState) !== JSON.stringify(data)) {
+            applyState(data);
+          }
+        }
+        if (hasPendingChanges) scheduleSync();
+      }
+    }, false);
+  }
+
   function initSync() {
     var syncCode = localStorage.getItem('sync_code');
     if(!syncCode || FIREBASE_URL.indexOf("YOUR-PROJECT-ID") !== -1) return;
@@ -402,47 +457,24 @@ var App = (function(){
       dbRef = db.ref('inventory_sync/' + syncCode);
       chatRef = db.ref('chats/' + syncCode);
       
+      // مراقبة السحابة
       dbRef.on('value', function(snap) {
-        if (isSyncing) return; // منع التكرار اللانهائي
+        if (isSyncing) return; // تجاهل إذا كنا نرسل نحن
         var data = snap.val();
         
         if (!data) {
-          isSyncing = true;
-          dbRef.set({
-            items: state.items, log: state.log, shopping: state.shopping, 
-            currency: state.currency, deletedIds: state.deletedIds
-          }).then(function(){ isSyncing = false; }).catch(function(){ isSyncing = false; });
+          hasPendingChanges = true;
+          scheduleSync();
           return;
         }
         
-        var localState = {
-          items: state.items, log: state.log, shopping: state.shopping, 
-          currency: state.currency, deletedIds: state.deletedIds
-        };
-        var incoming = syncMerge(localState, data);
+        var localState = getLocalState();
+        var merged = syncMerge(localState, data);
         
-        var currentStr = JSON.stringify(localState);
-        var incomingStr = JSON.stringify(incoming);
-        var dataStr = JSON.stringify(data);
-        
-        if (currentStr !== incomingStr) {
-          state.items = incoming.items; 
-          state.log = incoming.log; 
-          state.shopping = incoming.shopping; 
-          state.currency = incoming.currency;
-          state.deletedIds = incoming.deletedIds;
-          localStorage.setItem(KEY, JSON.stringify({
-            items: state.items, log: state.log, shopping: state.shopping, 
-            currency: state.currency, deletedIds: state.deletedIds
-          }));
-          renderAll();
-        }
-        
-        if (incomingStr !== dataStr) {
-          isSyncing = true;
-          dbRef.set(incoming)
-            .then(function(){ isSyncing = false; })
-            .catch(function(){ isSyncing = false; });
+        if (JSON.stringify(localState) !== JSON.stringify(merged)) {
+          isSyncing = true; // قفل لمنع التكرار
+          applyState(merged);
+          setTimeout(function(){ isSyncing = false; }, 500);
         }
       });
       
@@ -1252,7 +1284,7 @@ var App = (function(){
     pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'del', qty: num(it.qty), before: num(it.qty), after: 0, note: 'حذف', price: it.price });
     state.items = state.items.filter(function(x){ return x.id !== id; });
     
-    // إضافة المعرف للعناصر المحذوفة لمنع إرجاعه
+    // Tombstone لمنع الرجوع
     if (!state.deletedIds) state.deletedIds = [];
     if (state.deletedIds.indexOf(id) === -1) state.deletedIds.push(id);
     
