@@ -264,7 +264,11 @@ window.onerror = function(msg, src, line){
 };
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(err => console.log(err)); });
+  window.addEventListener('load', () => { 
+    navigator.serviceWorker.register('sw.js').then(function(reg) {
+      reg.update(); // إجبار المتصفح على البحث عن نسخة جديدة
+    }).catch(err => console.log(err)); 
+  });
   var refreshing;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshing) return; refreshing = true; window.location.reload();
@@ -273,7 +277,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v5';
-  var APP_VERSION = '5.2.0'; // تحديث جذري لنظام المزامنة
+  var APP_VERSION = '5.2.1'; // تحديث جذري لنظام المزامنة
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
   var CAT_ICONS = {
