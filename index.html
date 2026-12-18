@@ -119,6 +119,15 @@ button{font-family:inherit}
 .shop-item .shop-qty{font-size:13px;font-weight:bold;color:var(--primary);flex-shrink:0}
 .shop-item .shop-del{width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--red);cursor:pointer;font-size:16px;flex-shrink:0}
 .shop-item .shop-del:hover{background:var(--red-bg)}
+.shop-item .shop-edit{
+  width:28px;height:28px;border-radius:7px;border:0;
+  background:transparent;color:var(--primary);
+  cursor:pointer;font-size:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s var(--ease);
+}
+.shop-item .shop-edit:hover{ background:var(--blue-bg); }
+.shop-item .shop-edit:active{ transform:scale(.9); }
 
 /* ===== Progress & Misc ===== */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);animation:panelIn .3s var(--ease)}
@@ -277,7 +286,7 @@ if ('serviceWorker' in navigator) {
 
 var App = (function(){
   var KEY = 'home_inv_v5';
-  var APP_VERSION = '5.2.1'; // تحديث جذري لنظام المزامنة
+  var APP_VERSION = '5.2.3'; // تحديث جذري لنظام المزامنة
   var UNITS = ['قطعة','كجم','جم','لتر','مل','علبة','كيس','زجاجة','عبوة','متر','صندوق','دستة','رول'];
   var DEF_CATS = ['مواد غذائية','منظفات','أدوات منزلية','عناية شخصية','أدوية','معلبات','مشروبات','بهارات','أخرى'];
   var CAT_ICONS = {
@@ -744,28 +753,92 @@ var App = (function(){
     save(); closeModal(); renderShopping(); updateShopBadge(); toast('تمت الإضافة'); return false;
   }
 
+function editShopping(id){
+  var s = state.shopping.find(function(x){ return x.id === id; });
+  if(!s) return;
+  openModal(
+    '<h2>تعديل صنف الشراء</h2>' +
+    '<form onsubmit="return App.updateShoppingItem(event,\'' + id + '\')">' +
+      '<label class="fld">اسم الصنف *<input name="name" required value="' + esc(s.name) + '"></label>' +
+      '<label class="fld">الكمية<input name="qty" type="number" step="any" min="0" value="' + num(s.qty) + '"></label>' +
+      '<label class="fld">الوحدة<input name="unit" list="sunE" value="' + esc(s.unit || '') + '">' +
+        '<datalist id="sunE">' + UNITS.map(function(u){ return '<option value="' + esc(u) + '">'; }).join('') + '</datalist>' +
+      '</label>' +
+      '<label class="fld">الفئة<input name="category" list="scatE" value="' + esc(s.category || '') + '">' +
+        '<datalist id="scatE">' + DEF_CATS.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+      '</label>' +
+      '<div class="actions">' +
+        '<button type="button" class="btn-close" onclick="App.closeModal()">إلغاء</button>' +
+        '<button type="submit" class="btn-primary">حفظ</button>' +
+      '</div>' +
+    '</form>'
+  );
+}
+
+function updateShoppingItem(ev, id){
+  ev.preventDefault();
+  var s = state.shopping.find(function(x){ return x.id === id; });
+  if(!s) return false;
+  var f = ev.target;
+  var name = f.name.value.trim();
+  if(!name){ toast('اكتب اسم الصنف'); return false; }
+  s.name     = name;
+  s.qty      = num(f.qty.value) || 1;
+  s.unit     = f.unit.value.trim() || 'قطعة';
+  s.category = f.category.value.trim() || 'عام';
+  s.updatedAt = Date.now();
+  save(); closeModal(); renderShopping(); updateShopBadge();
+  toast('تم التعديل');
+  return false;
+}
+
   function toggleShopping(id){
-    var s = state.shopping.find(function(x){ return x.id === id; });
-    if(!s) return;
-    s.done = !s.done; s.doneAt = s.done ? Date.now() : null; s.updatedAt = Date.now();
-    if(s.done && s.itemId){
-      var it = findItem(s.itemId);
-      if(it && confirm('هل تريد إضافة هذه الكمية للمخزون؟\n(' + fmt(s.qty) + ' ' + s.unit + ' من ' + it.name + ')')){
+  var s = state.shopping.find(function(x){ return x.id === id; });
+  if(!s) return;
+  s.done = !s.done;
+  s.doneAt = s.done ? Date.now() : null;
+  s.updatedAt = Date.now();
+
+  // إضافة تلقائية للمخزون فقط لو العنصر مرتبط بصنف موجود
+  if(s.done && s.itemId){
+    var it = findItem(s.itemId);
+    if(it){
+      var ask = confirm(
+        'إضافة الكمية للمخزون؟\n' +
+        '(' + fmt(s.qty) + ' ' + s.unit + ' من «' + it.name + '»)'
+      );
+      if(ask){
         var before = num(it.qty);
         it.qty = Math.round((before + num(s.qty)) * 1000) / 1000;
         it.updatedAt = Date.now();
-        pushLog({ itemId: it.id, itemName: it.name, unit: it.unit, type: 'in', qty: s.qty, before: before, after: it.qty, note: 'شراء (قائمة المشتريات)', price: it.price });
+        pushLog({
+          itemId: it.id, itemName: it.name, unit: it.unit,
+          type: 'in', qty: s.qty, before: before, after: it.qty,
+          note: 'شراء (قائمة المشتريات)', price: it.price
+        });
         toast('تم تحديث المخزون');
         renderStock();
       }
     }
-    save(); renderShopping(); updateShopBadge();
   }
+  save(); renderShopping(); updateShopBadge();
+}
 
   function deleteShopping(id){
-    state.shopping = state.shopping.filter(function(x){ return x.id !== id; });
-    save(); renderShopping(); updateShopBadge();
-  }
+  var s = state.shopping.find(function(x){ return x.id === id; });
+  if(!s) return;
+  if(!confirm('حذف «' + s.name + '» من القائمة؟')) return;
+
+  state.shopping = state.shopping.filter(function(x){ return x.id !== id; });
+
+  // 🔑 الإصلاح: تسجيل الـ ID كـ Tombstone لمنع رجوعه عبر المزامنة
+  if (!state.deletedIds) state.deletedIds = [];
+  if (state.deletedIds.indexOf(id) === -1) state.deletedIds.push(id);
+  if (state.deletedIds.length > 1000) state.deletedIds = state.deletedIds.slice(-1000);
+
+  save(); renderShopping(); updateShopBadge();
+  toast('تم الحذف');
+}
 
   function setShopFilter(f){ ui.shopF = f; renderShopping(); }
 
@@ -1464,7 +1537,10 @@ var App = (function(){
     setMyName: setMyName, sendChat: sendChat,
     addToShopping: addToShopping, addAllSuggestions: addAllSuggestions, newShoppingItem: newShoppingItem,
     saveShoppingItem: saveShoppingItem, toggleShopping: toggleShopping, deleteShopping: deleteShopping, setShopFilter: setShopFilter,
-    onFab: onFab
+    editShopping: editShopping,
+updateShoppingItem: updateShoppingItem,
+onFab: onFab
+    
   };
 })();
 
